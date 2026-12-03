@@ -58,13 +58,13 @@ Requires Node.js `^22.20.0 || >=24.0.0` and Claude Code with plugin support.
 
 ```bash
 claude plugin marketplace add ifelseboyxx/claude-hud
-claude plugin install claude-hud@claude-hud
+claude plugin install terminal-hud@claude-hud
 ```
 
 Then, inside Claude Code, run the skill to activate the status line:
 
 ```text
-/claude-hud:hud setup
+/terminal-hud:hud setup
 ```
 
 Plugins cannot set `statusLine` themselves, so setup runs `claude-hud wire`. It points `statusLine` in `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR/settings.json`) at the plugin's `dist/hud.mjs`. A foreign `statusLine` is backed up first; a corrupt `settings.json` is refused and left untouched. The new status line shows on the next render.
@@ -73,10 +73,10 @@ Plugins cannot set `statusLine` themselves, so setup runs `claude-hud wire`. It 
 
 ```bash
 claude plugin marketplace update claude-hud
-claude plugin update claude-hud@claude-hud
+claude plugin update terminal-hud@claude-hud
 ```
 
-Then run `/claude-hud:hud setup` again. The plugin directory is versioned, so the old `statusLine` path stops existing after an upgrade. `/claude-hud:hud check` reports a stale path.
+Then run `/terminal-hud:hud setup` again. The plugin directory is versioned, so the old `statusLine` path stops existing after an upgrade. `/terminal-hud:hud check` reports a stale path.
 
 ### From source
 
@@ -88,7 +88,7 @@ node src/cli-entry.ts status   # wiring, config and cache locations
 
 ## Preview and configure
 
-Ask `/claude-hud:hud` in natural language, or run the CLI directly. Below, `claude-hud` stands for `node <plugin root>/dist/cli.mjs`; the skill resolves the plugin root for you.
+Ask `/terminal-hud:hud` in natural language, or run the CLI directly. Below, `claude-hud` stands for `node <plugin root>/dist/cli.mjs`; the skill resolves the plugin root for you.
 
 ```bash
 claude-hud preview --all --width 120   # every preset against a fixed sample session
@@ -115,14 +115,14 @@ Config lives in `~/.config/claude-hud/config.json` (`XDG_CONFIG_HOME`), caches i
 
 ## MCP tool (`hud_status`)
 
-The plugin registers a stdio MCP server with one read-only tool, `hud_status`. It re-renders this project's latest status line frame as plain text, so the model can answer "how full is my context?" or "how much quota is left?" without reading transcripts. It takes an optional `width` (40..240). If the project has no frame yet, the tool says so and points to `/claude-hud:hud setup`.
+The plugin registers a stdio MCP server with one read-only tool, `hud_status`. It re-renders this project's latest status line frame as plain text, so the model can answer "how full is my context?" or "how much quota is left?" without reading transcripts. It takes an optional `width` (40..240). If the project has no frame yet, the tool says so and points to `/terminal-hud:hud setup`.
 
 ## Uninstall
 
 Detach the status line before removing the plugin, so Claude Code never keeps a `statusLine` pointing at a deleted directory:
 
 ```text
-/claude-hud:hud uninstall
+/terminal-hud:hud uninstall
 ```
 
 or manually:
@@ -130,7 +130,7 @@ or manually:
 ```bash
 claude-hud unwire            # restore the backed-up statusLine (only if the current one is ours) and remove caches
 claude-hud unwire --purge    # ...and also remove the config and any orphaned backup
-claude plugin uninstall claude-hud@claude-hud
+claude plugin uninstall terminal-hud@claude-hud
 ```
 
 If the active `statusLine` belongs to another tool, `unwire` leaves it and Hud Home untouched.

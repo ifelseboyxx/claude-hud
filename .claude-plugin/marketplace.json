@@ -9,7 +9,7 @@
   },
   "plugins": [
     {
-      "name": "claude-hud",
+      "name": "terminal-hud",
       "source": "./",
       "description": "Zero-credential live terminal HUD statusline, skill, and read-only MCP status tool for Claude Code.",
       "category": "development"

@@ -89,9 +89,9 @@ git push origin v0.2.0-rc.1
   git clone --branch v0.1.0 https://github.com/ifelseboyxx/claude-hud.git
   claude plugin marketplace remove claude-hud
   claude plugin marketplace add ./claude-hud
-  claude plugin install claude-hud@claude-hud
+  claude plugin install terminal-hud@claude-hud
   ```
-  Then re-run `/claude-hud:hud setup` so `statusLine` points at the pinned plugin root.
+  Then re-run `/terminal-hud:hud setup` so `statusLine` points at the pinned plugin root.
 
 ## GitHub Repository Rulesets Checklist (Public GitHub Free)
 

@@ -10,7 +10,8 @@ const MIN_RELEASE_AGE_MINUTES = 1440;
 const PLUGIN_JSON = '.claude-plugin/plugin.json';
 const MARKETPLACE_JSON = '.claude-plugin/marketplace.json';
 const MCP_JSON = '.mcp.json';
-const PLUGIN_NAME = 'claude-hud';
+const PACKAGE_NAME = 'claude-hud';
+const PLUGIN_NAME = 'terminal-hud';
 const MCP_ENTRY_ARG = '${CLAUDE_PLUGIN_ROOT}/dist/mcp.mjs';
 const KEBAB_CASE_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ALLOWED_PLUGIN_KEYS: ReadonlySet<string> = new Set([
@@ -69,7 +70,7 @@ function validateWorkspaceSupplyChain(rootDir: string, errors: string[]): void {
 function validatePackageJson(rootDir: string, errors: string[]): string | null {
   const pkg = readManifestJson(rootDir, 'package.json', errors);
   if (!pkg) return null;
-  if (pkg.name !== PLUGIN_NAME) errors.push(`package.json: name must be '${PLUGIN_NAME}' (PKG-01)`);
+  if (pkg.name !== PACKAGE_NAME) errors.push(`package.json: name must be '${PACKAGE_NAME}' (PKG-01)`);
   if (pkg.type !== 'module') errors.push("package.json: type must be 'module' (PKG-01)");
   for (const key of ['dependencies', 'optionalDependencies'] as const) {
     const deps = pkg[key];
@@ -129,7 +130,7 @@ function validatePluginJson(rootDir: string, pkgVersion: string | null, errors: 
 function validateMarketplaceJson(rootDir: string, errors: string[]): void {
   const market = readManifestJson(rootDir, MARKETPLACE_JSON, errors);
   if (!market) return;
-  if (market.name !== PLUGIN_NAME) errors.push(`${MARKETPLACE_JSON}: name must be '${PLUGIN_NAME}' (PKG-02)`);
+  if (market.name !== PACKAGE_NAME) errors.push(`${MARKETPLACE_JSON}: name must be '${PACKAGE_NAME}' (PKG-02)`);
   const plugins = Array.isArray(market.plugins) ? market.plugins : [];
   const entry = plugins.find((item) => isRecord(item) && item.name === PLUGIN_NAME);
   if (plugins.length !== 1 || !isRecord(entry)) {
@@ -147,9 +148,9 @@ function validateMcpJson(rootDir: string, errors: string[]): void {
   if (!mcp) return;
   const servers = isRecord(mcp.mcpServers) ? mcp.mcpServers : null;
   const names = servers === null ? [] : Object.keys(servers);
-  const server = servers?.[PLUGIN_NAME];
+  const server = servers?.[PACKAGE_NAME];
   if (names.length !== 1 || !isRecord(server)) {
-    errors.push(`${MCP_JSON}: must declare exactly one '${PLUGIN_NAME}' server (PKG-03)`);
+    errors.push(`${MCP_JSON}: must declare exactly one '${PACKAGE_NAME}' server (PKG-03)`);
     return;
   }
   const args = Array.isArray(server.args) ? server.args : [];

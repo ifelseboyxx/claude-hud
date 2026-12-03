@@ -21,9 +21,9 @@ export function buildStatusLineCommand(nodePath: string, entryPath: string): str
   return `${shellQuote(nodePath)} ${shellQuote(entryPath)}`;
 }
 
-// Exactly the shape `buildStatusLineCommand` writes: '<node>' '<.../claude-hud/.../(dist/hud.mjs|src/hud-entry.ts)>'.
+// Exactly the shape `buildStatusLineCommand` writes: '<node>' '<.../(claude-hud|terminal-hud)/.../(dist/hud.mjs|src/hud-entry.ts)>'.
 const OWNED_COMMAND_RE =
-  /^'(?:[^']|'\\'')+' '(?:[^']|'\\'')*[\\/]claude-hud[\\/](?:[^']|'\\'')*(?:dist[\\/]hud\.mjs|src[\\/]hud-entry\.ts)'$/;
+  /^'(?:[^']|'\\'')+' '(?:[^']|'\\'')*[\\/](?:claude-hud|terminal-hud)[\\/](?:[^']|'\\'')*(?:dist[\\/]hud\.mjs|src[\\/]hud-entry\.ts)'$/;
 
 /**
  * The HUD entry a statusLine command runs when `wire` wrote it from any claude-hud install, so plugin upgrades

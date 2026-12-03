@@ -221,7 +221,7 @@ void describe('local pnpm release CLI orchestration, security guards, and workfl
       rootDir: REPO_ROOT,
     });
     assert.equal(notesRes.code, 0, notesRes.stderr);
-    assert.ok(notesRes.stdout.includes('claude plugin install claude-hud@claude-hud'));
+    assert.ok(notesRes.stdout.includes('claude plugin install terminal-hud@claude-hud'));
     assert.ok(notesRes.stdout.includes('### Highlights'));
 
     const releaseYml = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'release.yml'), 'utf8');
@@ -316,6 +316,6 @@ void describe('local pnpm release CLI orchestration, security guards, and workfl
       { cwd: cleanRoot, encoding: 'utf8', env: { ...process.env, NODE_PATH: '' } },
     );
     assert.equal(res.status, 0, `clean no-node_modules execution failed: ${res.stderr}`);
-    assert.ok(res.stdout.includes('claude plugin install claude-hud@claude-hud'));
+    assert.ok(res.stdout.includes('claude plugin install terminal-hud@claude-hud'));
   });
 });

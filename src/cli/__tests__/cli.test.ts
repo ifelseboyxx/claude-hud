@@ -58,7 +58,7 @@ void describe('wire / unwire', () => {
     fs.writeFileSync(target.settingsPath, JSON.stringify({ statusLine: foreign }));
     const oldInstall: WireTarget = {
       ...target,
-      entryPath: '/home/u/.claude/plugins/cache/claude-hud/claude-hud/0.1.0/dist/hud.mjs',
+      entryPath: '/home/u/.claude/plugins/cache/claude-hud/terminal-hud/0.1.0/dist/hud.mjs',
     };
     assert.equal(wireStatusLine(oldInstall), 'wired');
 

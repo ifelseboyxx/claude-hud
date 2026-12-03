@@ -102,7 +102,7 @@ void describe('CHANGELOG.md generation and strict Release Notes extraction', () 
     // Initial v0.1.0 scaffold + incremental v0.1.1 with prerelease rollup
     const initial = updateChangelogContent(null, { tag: 'v0.1.0', dateIso: '2026-11-27', commits: [], prevTag: null });
     const v010Notes = extractReleaseNotes(initial, 'v0.1.0', null, { withInstallHeader: true });
-    assert.ok(v010Notes.includes('claude plugin install claude-hud@claude-hud'));
+    assert.ok(v010Notes.includes('claude plugin install terminal-hud@claude-hud'));
     assert.equal(v010Notes.includes('**Full Changelog**'), false);
 
     const withRc = updateChangelogContent(initial, {

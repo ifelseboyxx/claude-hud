@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v0.1.1] - 2026-12-03
+
+### Highlights
+
+- Renamed the Claude Code plugin identifier to `terminal-hud` (`terminal-hud@claude-hud`, skill `/terminal-hud:hud`) to comply with Claude Code 2.1.335+ reserved-name rules that prohibit third-party plugin names starting with `claude-`, while keeping the `ifelseboyxx/claude-hud` repository and `claude-hud` marketplace unchanged.
+- Includes the two-domain Git status display (`git:(branch =N ↑A↓B) Nf +X -Y`, narrow `git:(branch =N) Nf`), bounded untracked text line counting, neutralized repo-local Git filters/hooks, and hardened MCP stdio `EPIPE`/signal shutdown.
+
 ## [v0.1.0] - 2026-12-03
 
 ### Highlights
@@ -14,4 +21,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Ships as a Claude Code plugin with a `/claude-hud:hud` skill for setup, preview, configuration and clean uninstall, plus a read-only `hud_status` MCP tool hardened against async `stdout` `EPIPE`, backpressured signal shutdown, and oversized frames.
 - Standalone tracked `dist/` bundles with zero runtime dependencies, neutralized repo-local Git hooks/filters, four presets (`full`, `compact`, `minimal`, `zen`), and `unwire --purge` for zero-residue removal.
 
+[v0.1.1]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.0...v0.1.1
 [v0.1.0]: https://github.com/ifelseboyxx/claude-hud/releases/tag/v0.1.0

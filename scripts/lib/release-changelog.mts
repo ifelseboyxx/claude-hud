@@ -134,7 +134,7 @@ export function generateVersionSectionBody(options: GenerateVersionSectionOption
         [
           '### Highlights',
           '',
-          '- Initial public release of `claude-hud`: a zero-build, zero-runtime-dependency ANSI terminal HUD statusline, `/claude-hud:hud` skill, and read-only MCP status tool for Claude Code.',
+          '- Initial public release of `claude-hud`: a zero-build, zero-runtime-dependency ANSI terminal HUD statusline, `/terminal-hud:hud` skill, and read-only MCP status tool for Claude Code.',
         ].join('\n'),
       );
     }
@@ -146,7 +146,7 @@ export function generateVersionSectionBody(options: GenerateVersionSectionOption
           '### Added',
           '',
           `- Live terminal status line (\`dist/hud.mjs\`) with 4 presets (\`full\`, \`compact\`, \`minimal\`, \`zen\`), effort tiers, context bar, 5h/7d quota pace, cost, throughput, cache hit rate, Git status, and tools/skills/MCPs/agents/todos activity rows.`,
-          `- \`/claude-hud:hud\` skill and read-only \`hud_status\` MCP tool backed by the same render pipeline.`,
+          `- \`/terminal-hud:hud\` skill and read-only \`hud_status\` MCP tool backed by the same render pipeline.`,
           `- Offline \`preview\`, \`configure\`, and ownership-gated \`wire\` / \`unwire\` / \`status\` commands.`,
         ].join('\n'),
       );
@@ -406,11 +406,11 @@ export function formatInstallHeader(tag: string): string {
     '```bash',
     '# First-time install (Claude Code plugin marketplace)',
     'claude plugin marketplace add ifelseboyxx/claude-hud',
-    'claude plugin install claude-hud@claude-hud',
+    'claude plugin install terminal-hud@claude-hud',
     '',
-    '# Upgrade an existing install, then run /claude-hud:hud setup to re-point the statusLine',
+    '# Upgrade an existing install, then run /terminal-hud:hud setup to re-point the statusLine',
     'claude plugin marketplace update claude-hud',
-    'claude plugin update claude-hud@claude-hud',
+    'claude plugin update terminal-hud@claude-hud',
     '```',
     '',
     `Release tag: \`${tag}\` (zero runtime dependencies; the HUD hot path never writes to the Claude config directory).`,

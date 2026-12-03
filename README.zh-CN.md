@@ -59,13 +59,13 @@ Context ███░░░░░░░ 34% (68k/200k) │ 5h: 76% left (3h15m) |
 
 ```bash
 claude plugin marketplace add ifelseboyxx/claude-hud
-claude plugin install claude-hud@claude-hud
+claude plugin install terminal-hud@claude-hud
 ```
 
 然后在 Claude Code 中运行技能启用状态栏：
 
 ```text
-/claude-hud:hud setup
+/terminal-hud:hud setup
 ```
 
 插件无法自行设置 `statusLine`，因此 setup 会执行 `claude-hud wire`：把 `~/.claude/settings.json`（或 `$CLAUDE_CONFIG_DIR/settings.json`）中的 `statusLine` 指向插件的 `dist/hud.mjs`。已有的非本工具 `statusLine` 会先备份；损坏的 `settings.json` 会被拒绝写入并原样保留。新状态栏在下一次刷新时生效。
@@ -74,10 +74,10 @@ claude plugin install claude-hud@claude-hud
 
 ```bash
 claude plugin marketplace update claude-hud
-claude plugin update claude-hud@claude-hud
+claude plugin update terminal-hud@claude-hud
 ```
 
-升级后再运行一次 `/claude-hud:hud setup`：插件目录带版本号，旧的 `statusLine` 路径会失效。`/claude-hud:hud check` 会提示路径已过期。
+升级后再运行一次 `/terminal-hud:hud setup`：插件目录带版本号，旧的 `statusLine` 路径会失效。`/terminal-hud:hud check` 会提示路径已过期。
 
 ### 从源码运行
 
@@ -89,7 +89,7 @@ node src/cli-entry.ts status   # 查看接线、配置与缓存位置
 
 ## 预览与配置
 
-可以用自然语言调用 `/claude-hud:hud`，也可以直接运行 CLI。下文的 `claude-hud` 指 `node <插件根目录>/dist/cli.mjs`，技能会自动解析插件根目录。
+可以用自然语言调用 `/terminal-hud:hud`，也可以直接运行 CLI。下文的 `claude-hud` 指 `node <插件根目录>/dist/cli.mjs`，技能会自动解析插件根目录。
 
 ```bash
 claude-hud preview --all --width 120   # 用固定示例会话预览所有预设
@@ -116,14 +116,14 @@ claude-hud configure --show                         # 查看生效配置
 
 ## MCP 工具（`hud_status`）
 
-插件注册一个 stdio MCP 服务，只提供一个只读工具 `hud_status`：以纯文本重渲染当前项目最近一帧状态栏，让模型无需读取 transcript 就能回答“上下文还剩多少”“配额还剩多少”。可选参数 `width`（40..240）。项目尚无帧时，工具会如实说明并提示运行 `/claude-hud:hud setup`。
+插件注册一个 stdio MCP 服务，只提供一个只读工具 `hud_status`：以纯文本重渲染当前项目最近一帧状态栏，让模型无需读取 transcript 就能回答“上下文还剩多少”“配额还剩多少”。可选参数 `width`（40..240）。项目尚无帧时，工具会如实说明并提示运行 `/terminal-hud:hud setup`。
 
 ## 卸载
 
 先解除状态栏，再移除插件，避免 Claude Code 留下指向已删除目录的 `statusLine`：
 
 ```text
-/claude-hud:hud uninstall
+/terminal-hud:hud uninstall
 ```
 
 或手动执行：
@@ -131,7 +131,7 @@ claude-hud configure --show                         # 查看生效配置
 ```bash
 claude-hud unwire            # 恢复备份的 statusLine（仅当当前是本工具的）并清除缓存
 claude-hud unwire --purge    # ……同时删除配置与遗留备份
-claude plugin uninstall claude-hud@claude-hud
+claude plugin uninstall terminal-hud@claude-hud
 ```
 
 若当前 `statusLine` 属于其他工具，`unwire` 不会改动它，也不会清理 Hud Home。

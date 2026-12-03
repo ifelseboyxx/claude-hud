@@ -8,7 +8,7 @@ import { errorMessage, isRecord } from '../src/domain/guards.ts';
 import { isMainEntry } from '../src/platform/main-entry.ts';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PLUGIN_ID = 'claude-hud@claude-hud';
+const PLUGIN_ID = 'terminal-hud@claude-hud';
 const STEP_TIMEOUT_MS = 120_000;
 const INSTALLED_FILES: readonly string[] = ['dist/hud.mjs', 'dist/cli.mjs', 'dist/mcp.mjs', 'skills/hud/SKILL.md'];
 

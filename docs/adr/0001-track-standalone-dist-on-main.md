@@ -9,7 +9,7 @@
 
 ```bash
 claude plugin marketplace add ifelseboyxx/claude-hud
-claude plugin install claude-hud@claude-hud
+claude plugin install terminal-hud@claude-hud
 ```
 
 Three constraints follow:

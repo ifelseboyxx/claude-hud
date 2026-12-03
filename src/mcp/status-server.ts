@@ -80,7 +80,7 @@ function renderStatusText(ctx: StatusServerContext, args: Record<string, unknown
   const width = parseWidth(args);
   const frame = readProjectFrame(ctx.projectDir, ctx.env);
   if (frame === null) {
-    return `claude-hud: no status line frame for ${ctx.projectDir} yet. Run /claude-hud:hud setup, then let Claude Code render the status line once.`;
+    return `claude-hud: no status line frame for ${ctx.projectDir} yet. Run /terminal-hud:hud setup, then let Claude Code render the status line once.`;
   }
   const nowMs = ctx.nowMs();
   const termWidth = width ?? frame.termWidth;

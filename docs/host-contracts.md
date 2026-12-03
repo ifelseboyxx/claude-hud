@@ -37,8 +37,8 @@ Read-only and incremental. Only paths that resolve inside the Claude Config Dir 
 ## Plugin Packaging
 
 - `.claude-plugin/plugin.json`: metadata only (`name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`). Components load from their default locations.
-- `.claude-plugin/marketplace.json`: a single-plugin marketplace with `source: "./"`. Installed with `claude plugin marketplace add ifelseboyxx/claude-hud` and `claude plugin install claude-hud@claude-hud`.
-- `skills/hud/SKILL.md`: invoked as `/claude-hud:hud`.
+- `.claude-plugin/marketplace.json`: a single-plugin marketplace with `source: "./"`. Installed with `claude plugin marketplace add ifelseboyxx/claude-hud` and `claude plugin install terminal-hud@claude-hud`.
+- `skills/hud/SKILL.md`: invoked as `/terminal-hud:hud`.
 - Plugins cannot set `statusLine`, so the skill runs `wire`. The plugin cache path is versioned, so `wire` must run again after `claude plugin update`.
 
 ## MCP Server (`.mcp.json`)
