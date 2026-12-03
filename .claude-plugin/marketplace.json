@@ -1,0 +1,18 @@
+{
+  "name": "claude-hud",
+  "owner": {
+    "name": "ifelseboyxx",
+    "url": "https://github.com/ifelseboyxx"
+  },
+  "metadata": {
+    "description": "Live terminal HUD statusline for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "claude-hud",
+      "source": "./",
+      "description": "Zero-credential live terminal HUD statusline, skill, and read-only MCP status tool for Claude Code.",
+      "category": "development"
+    }
+  ]
+}

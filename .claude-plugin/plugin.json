@@ -1,0 +1,13 @@
+{
+  "name": "claude-hud",
+  "version": "0.1.0",
+  "description": "Zero-credential live terminal HUD statusline, skill, and read-only MCP status tool for Claude Code.",
+  "author": {
+    "name": "ifelseboyxx",
+    "url": "https://github.com/ifelseboyxx"
+  },
+  "homepage": "https://github.com/ifelseboyxx/claude-hud#readme",
+  "repository": "https://github.com/ifelseboyxx/claude-hud",
+  "license": "MIT",
+  "keywords": ["claude-code", "hud", "mcp", "statusline", "telemetry"]
+}

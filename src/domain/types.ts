@@ -1,0 +1,130 @@
+import type { HudConfig } from './config.ts';
+
+/** Claude Code statusLine stdin payload (only the fields the HUD reads). */
+export interface RateLimitWindow {
+  readonly used_percentage?: number | null;
+  readonly resets_at?: number | null;
+}
+
+export interface ContextUsage {
+  readonly input_tokens?: number;
+  readonly output_tokens?: number;
+  readonly cache_creation_input_tokens?: number;
+  readonly cache_read_input_tokens?: number;
+}
+
+export interface StdinData {
+  readonly session_id?: string;
+  readonly transcript_path?: string;
+  readonly cwd?: string;
+  readonly version?: string;
+  readonly workspace?: { readonly current_dir?: string; readonly project_dir?: string } | null;
+  readonly model?: { readonly id?: string; readonly display_name?: string } | null;
+  readonly context_window?: {
+    readonly context_window_size?: number | null;
+    readonly current_usage?: ContextUsage | null;
+    readonly used_percentage?: number | null;
+  } | null;
+  readonly cost?: {
+    readonly total_cost_usd?: number | null;
+    readonly total_duration_ms?: number | null;
+    readonly total_api_duration_ms?: number | null;
+    readonly total_lines_added?: number | null;
+    readonly total_lines_removed?: number | null;
+  } | null;
+  readonly rate_limits?: {
+    readonly five_hour?: RateLimitWindow | null;
+    readonly seven_day?: RateLimitWindow | null;
+  } | null;
+  readonly effort?: { readonly level?: string } | null;
+  readonly exceeds_200k_tokens?: boolean;
+}
+
+export type ToolStatus = 'running' | 'completed' | 'error';
+
+export interface RunningTool {
+  readonly id: string;
+  readonly name: string;
+  readonly target: string;
+  readonly startMs: number;
+}
+
+export interface CountEntry {
+  readonly name: string;
+  readonly count: number;
+  readonly errors: number;
+  readonly lastMs: number;
+}
+
+export interface McpServerEntry {
+  readonly name: string;
+  readonly calls: number;
+  readonly running: number;
+  readonly lastError: boolean;
+  readonly lastMs: number;
+}
+
+export interface AgentEntry {
+  readonly id: string;
+  readonly type: string;
+  readonly description: string;
+  readonly model: string;
+  readonly status: ToolStatus;
+  readonly background: boolean;
+  readonly startMs: number;
+  readonly endMs: number | null;
+}
+
+export type TodoStatus = 'pending' | 'in_progress' | 'completed';
+
+export interface TodoItem {
+  readonly content: string;
+  readonly status: TodoStatus;
+}
+
+/** Everything the transcript scan contributes to the HUD. */
+export interface TranscriptActivity {
+  readonly running: readonly RunningTool[];
+  readonly completed: readonly CountEntry[];
+  readonly skills: readonly CountEntry[];
+  readonly mcps: readonly McpServerEntry[];
+  readonly agents: readonly AgentEntry[];
+  readonly todos: readonly TodoItem[];
+  readonly effort: string | null;
+  readonly contextTokens: number | null;
+  readonly cacheHitPct: number | null;
+  /** Prompt-cache hit drop (percentage points) versus the previous request, when anomalous. */
+  readonly cacheDropPp: number | null;
+  /** Time to first token of the latest main-thread request. */
+  readonly ttftMs: number | null;
+  readonly compactions: number;
+  /** Decode speed of the latest main-thread response (output incl. thinking, first token to last block). */
+  readonly decodeTokensPerSec: number | null;
+}
+
+export interface GitStatusInfo {
+  readonly branch: string;
+  readonly dirty: boolean;
+  readonly changedFiles: number;
+  readonly staged: number;
+  readonly modified: number;
+  readonly deleted: number;
+  readonly renamed: number;
+  readonly untracked: number;
+  readonly conflicted: number;
+  readonly stash: number;
+  readonly ahead: number;
+  readonly behind: number;
+  readonly diffAdded: number;
+  readonly diffDeleted: number;
+}
+
+/** Everything one render pass reads; built by the collectors, consumed by the pure render layer. */
+export interface HudRenderInput {
+  readonly data: StdinData;
+  readonly config: HudConfig;
+  readonly activity: TranscriptActivity | null;
+  readonly git: GitStatusInfo | null;
+  readonly termWidth: number;
+  readonly nowMs: number;
+}
