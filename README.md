@@ -153,7 +153,7 @@ git (no optional locks)─┘
 | `Cache%` | stdin `current_usage` (transcript fallback) | latest request |
 | Cache anomaly (`!`, `[! Cache -Npp]`) | transcript usage per message id | drop of more than 25pp between consecutive same-model requests of at least 10k tokens within 5 minutes, excluding compactions |
 | Effort | stdin `effort.level` (transcript `effort` fallback) | exact |
-| Tools, skills, MCPs, agents, todos | transcript `tool_use` / `tool_result` / task notifications | exact for what the transcript records |
+| Tools, skills, MCPs, agents, todos | transcript `tool_use` / `tool_result` / slash-skill prompts / task notifications | exact for what the transcript records |
 
 The transcript scan is incremental: parser state and byte offset are cached per transcript, only complete new lines are read on each update, and a replaced file triggers a rescan. Transcripts outside the Claude config directory are ignored. Model-written text (tool targets, descriptions, todos) is stripped of terminal escape sequences and bidi controls before rendering. See [docs/architecture.md](docs/architecture.md) and [docs/host-contracts.md](docs/host-contracts.md).
 

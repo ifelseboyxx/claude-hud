@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v0.1.2] - 2026-12-07
+
+### Highlights
+
+- The Skills line now also counts skills you invoke by typing `/name`, not only those the model calls through the `Skill` tool; built-in commands such as `/model` are not counted. Live sessions rescan their transcript once after upgrading, so skills typed earlier in the session appear too.
+
+### Fixed
+
+- **collectors**: count user-typed slash skills in the Skills line ([3413a80](https://github.com/ifelseboyxx/claude-hud/commit/3413a806aab30df9cdca38ecd4bdf438d8f934bc))
+
 ## [v0.1.1] - 2026-12-03
 
 ### Highlights
@@ -21,5 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Ships as a Claude Code plugin with a `/claude-hud:hud` skill for setup, preview, configuration and clean uninstall, plus a read-only `hud_status` MCP tool hardened against async `stdout` `EPIPE`, backpressured signal shutdown, and oversized frames.
 - Standalone tracked `dist/` bundles with zero runtime dependencies, neutralized repo-local Git hooks/filters, four presets (`full`, `compact`, `minimal`, `zen`), and `unwire --purge` for zero-residue removal.
 
+[Unreleased]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.2...HEAD
+[v0.1.2]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.1...v0.1.2
 [v0.1.1]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.0...v0.1.1
 [v0.1.0]: https://github.com/ifelseboyxx/claude-hud/releases/tag/v0.1.0
