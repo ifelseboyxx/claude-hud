@@ -39,7 +39,7 @@ void describe('wire / unwire', () => {
       command: buildStatusLineCommand(target.nodePath, target.entryPath),
     });
     assert.equal(settings().model, 'opus');
-    assert.equal(fs.statSync(target.settingsPath).mode & 0o777, 0o600);
+    if (process.platform !== 'win32') assert.equal(fs.statSync(target.settingsPath).mode & 0o777, 0o600);
     assert.equal(wireStatusLine(target), 'unchanged');
 
     assert.equal(unwireStatusLine(target), 'restored');

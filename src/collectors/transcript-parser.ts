@@ -11,7 +11,7 @@ import {
   resetRequestBaseline,
 } from './request-perf.ts';
 
-export const PARSER_STATE_VERSION = 4;
+export const PARSER_STATE_VERSION = 5;
 
 const MAX_PENDING = 64;
 const MAX_NAMES = 64;
@@ -22,6 +22,8 @@ const MAX_TODOS = 100;
 const MCP_TOOL_RE = /^mcp__(.+?)__(.+)$/;
 const TASK_ID_RE = /<task-id>([^<]+)<\/task-id>/;
 const TOOL_USE_ID_RE = /<tool-use-id>([^<]+)<\/tool-use-id>/;
+const COMMAND_NAME_RE = /<command-name>\/?([^<]+)<\/command-name>/;
+const SKILL_BODY_PREFIX = 'Base directory for this skill:';
 const AGENT_TOOLS: ReadonlySet<string> = new Set(['Task', 'Agent']);
 const TODO_TOOLS: ReadonlySet<string> = new Set(['TodoWrite', 'TaskCreate', 'TaskUpdate']);
 
@@ -59,6 +61,8 @@ export interface ParserState {
   pending: Record<string, PendingTool>;
   tools: Record<string, Counter>;
   skills: Record<string, Counter>;
+  /** Slash command from the latest prompt; counted as a skill only if a skill body follows. */
+  slashCommand: string | null;
   mcps: Record<string, McpCounter>;
   agents: MutableAgent[];
   agentIds: Record<string, string>;
@@ -77,6 +81,7 @@ export function emptyParserState(): ParserState {
     pending: {},
     tools: {},
     skills: {},
+    slashCommand: null,
     mcps: {},
     agents: [],
     agentIds: {},
@@ -201,7 +206,10 @@ export class TranscriptParser {
     if (type === 'user' && message && typeof message.content === 'string' && entry.isMeta !== true) {
       // A fresh prompt means anything still "running" in the main thread was abandoned.
       this.state.pending = {};
+      const command = label(COMMAND_NAME_RE.exec(message.content)?.[1]);
+      this.state.slashCommand = command.length > 0 ? command : null;
     }
+    if (type === 'user' && message && entry.isMeta === true) this.slashSkillBody(entry, message, atMs);
     if ((type === 'assistant' || type === 'user') && message && Array.isArray(message.content)) {
       for (const block of message.content) {
         if (!isRecord(block)) continue;
@@ -236,6 +244,16 @@ export class TranscriptParser {
         atMs,
       });
     }
+  }
+
+  // A user-typed `/skill` logs no Skill tool_use, only the prompt plus a meta skill body; model-invoked bodies carry sourceToolUseID.
+  private slashSkillBody(entry: Record<string, unknown>, message: Record<string, unknown>, atMs: number): void {
+    const name = this.state.slashCommand;
+    if (name === null || entry.sourceToolUseID !== undefined || !Array.isArray(message.content)) return;
+    const first: unknown = message.content[0];
+    if (!isRecord(first) || typeof first.text !== 'string' || !first.text.startsWith(SKILL_BODY_PREFIX)) return;
+    this.state.slashCommand = null;
+    bump(this.state.skills, name, atMs, () => ({ count: 0, errors: 0, lastMs: atMs }));
   }
 
   private toolUse(block: Record<string, unknown>, atMs: number): void {

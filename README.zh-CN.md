@@ -154,7 +154,7 @@ git（不加可选锁）     ──┘
 | `Cache%` | stdin `current_usage`（回退到 transcript） | 最近一次请求 |
 | 缓存异常（`!`、`[! Cache -Npp]`） | transcript 按 message id 去重的用量 | 同模型、相邻两次请求均不少于 10k token、间隔 5 分钟内且中间无压缩时，命中率下跌超过 25pp |
 | 思考强度 | stdin `effort.level`（回退到 transcript `effort`） | 精确 |
-| 工具、技能、MCP、子代理、待办 | transcript `tool_use` / `tool_result` / 任务通知 | transcript 记录到的部分精确 |
+| 工具、技能、MCP、子代理、待办 | transcript `tool_use` / `tool_result` / 斜杠技能提示 / 任务通知 | transcript 记录到的部分精确 |
 
 transcript 扫描是增量的：按 transcript 缓存解析状态与字节偏移，每次刷新只读取新增的完整行，文件被替换时重新扫描。Claude 配置目录之外的 transcript 会被忽略。模型写入的文本（工具目标、描述、待办）在渲染前会剥离终端转义序列与双向控制字符。详见 [docs/architecture.md](docs/architecture.md) 与 [docs/host-contracts.md](docs/host-contracts.md)。
 
