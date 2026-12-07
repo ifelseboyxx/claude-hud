@@ -86,6 +86,40 @@ void describe('TranscriptParser', () => {
     ]);
   });
 
+  void it('counts user-typed slash skills once, skipping built-in commands and model-invoked skill bodies', () => {
+    const prompt = (cmd: string, sec: number): string =>
+      JSON.stringify({
+        type: 'user',
+        timestamp: at(sec),
+        message: { content: `<command-message>${cmd}</command-message>\n<command-name>/${cmd}</command-name>` },
+      });
+    const skillBody = (sec: number, extra: Record<string, unknown> = {}): string =>
+      JSON.stringify({
+        type: 'user',
+        isMeta: true,
+        timestamp: at(sec),
+        message: { content: [{ type: 'text', text: 'Base directory for this skill: /skills/x\n\n# X' }] },
+        ...extra,
+      });
+    const activity = parse([
+      prompt('diagnosing-bugs', 1),
+      skillBody(1),
+      prompt('model', 2),
+      prompt('terminal-hud:hud', 3),
+      skillBody(3),
+      toolUse('s1', 'Skill', { skill: 'tdd' }, 4),
+      skillBody(4, { sourceToolUseID: 's1' }),
+    ]);
+    assert.deepEqual(
+      activity.skills.map((s) => [s.name, s.count]),
+      [
+        ['tdd', 1],
+        ['terminal-hud:hud', 1],
+        ['diagnosing-bugs', 1],
+      ],
+    );
+  });
+
   void it('completes foreground agents on their result and background agents on the task notification', () => {
     const activity = parse([
       toolUse('a1', 'Agent', { subagent_type: 'Explore', description: 'scan' }, 1),
