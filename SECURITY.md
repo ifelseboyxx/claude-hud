@@ -10,7 +10,7 @@
    - Quota, cost and context come only from the JSON Claude Code pipes to the status line. Runtime `dependencies` and `optionalDependencies` are empty (`PKG-01`), and SQLite is never loaded (`AST-04`).
 2. **Read-only Claude Config Dir**:
    - Config and caches live in Hud Home (`~/.config/claude-hud`, `~/.cache/claude-hud`), `0o700` directories and `0o600` files written atomically.
-   - Transcripts are only read when they resolve inside the Claude Config Dir. Git runs with `--no-optional-locks`, `core.fsmonitor=false`, an empty hooks path and no external diff or textconv drivers.
+   - Transcripts are only read when they resolve inside the Claude Config Dir. Git respects host global/system gitconfig and XDG ignore files while running with `--no-optional-locks`, `safe.bareRepository=explicit`, `core.fsmonitor=false`, an empty hooks path, no external diff/textconv drivers, and bounded two-phase neutralization of configured `filter.*`/`diff.*` commands (concurrent external gitconfig mutations between probe and comparison are an accepted boundary).
 3. **Single, ownership-checked settings writer**:
    - Only `src/cli/wire.ts` mutates `settings.json` (`AST-03`), and only its `statusLine` key. A foreign `statusLine` is backed up before replacement; corrupt JSON is refused and left untouched.
    - `unwire` removes a `statusLine` only when it runs a claude-hud entry point, and deletes the backup only after the restore is on disk.

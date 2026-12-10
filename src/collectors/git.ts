@@ -37,26 +37,31 @@ const SAFE_GIT_OPTIONS: readonly string[] = [
 ];
 // `--no-relative` keeps a user's `diff.relative` from scoping counts to the cwd subfolder.
 const SAFE_DIFF_FLAGS: readonly string[] = [
+  '--no-color',
   '--numstat',
   '--no-ext-diff',
   '--no-textconv',
   '--no-relative',
   '--ignore-submodules=all',
 ];
+// Cross-repo sync: driver neutralization pattern and cap stay aligned with agy-hud src/collectors/git-env.ts.
 const FILTER_KEY_PATTERN = '^(filter|diff)\\..*\\.(clean|process|smudge|textconv|command)$';
+const FILTER_DRIVER_RE = /^filter\.(.+)\.(?:clean|process|smudge)$/;
+const MAX_NEUTRALIZED_CONFIG_ENTRIES = 256;
+const PRESERVED_GIT_ENV_KEYS = new Set(['GIT_CONFIG_GLOBAL', 'GIT_CONFIG_SYSTEM', 'GIT_CONFIG_NOSYSTEM']);
 
 function buildCleanGitEnv(): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const [key, val] of Object.entries(process.env)) {
-    if (key.startsWith('GIT_') || val === undefined) continue;
+    if (val === undefined) continue;
+    const upper = key.toUpperCase();
+    if (upper.startsWith('GIT_') && !PRESERVED_GIT_ENV_KEYS.has(upper)) continue;
     env[key] = val;
   }
   env.GIT_OPTIONAL_LOCKS = '0';
   env.GIT_TERMINAL_PROMPT = '0';
   env.GIT_NO_LAZY_FETCH = '1';
   env.GIT_ALLOW_PROTOCOL = '';
-  env.GIT_CONFIG_GLOBAL = NULL_DEVICE;
-  env.GIT_CONFIG_NOSYSTEM = '1';
   env.GIT_ATTR_NOSYSTEM = '1';
   env.LC_ALL = 'C';
   return env;
@@ -101,17 +106,23 @@ function buildNeutralizedGitEnv(cwd: string, baseEnv: NodeJS.ProcessEnv): NodeJS
       typeof err === 'object' && err !== null && 'status' in err ? (err as { status?: unknown }).status : null;
     if (status !== 1) return null;
   }
-  const keys = new Set<string>();
+  const overrides = new Map<string, string>();
   for (const entry of out.split('\0')) {
     const key = entry.split('\n')[0]?.trim() ?? '';
-    if (key.length > 0) keys.add(key);
+    if (key.length === 0) continue;
+    overrides.set(key, '');
+    const filterMatch = FILTER_DRIVER_RE.exec(key);
+    if (filterMatch?.[1] !== undefined) {
+      overrides.set(`filter.${filterMatch[1]}.required`, 'false');
+    }
+    if (overrides.size > MAX_NEUTRALIZED_CONFIG_ENTRIES) return null;
   }
-  if (keys.size === 0) return baseEnv;
+  if (overrides.size === 0) return baseEnv;
   const nextEnv: NodeJS.ProcessEnv = { ...baseEnv };
   let idx = 0;
-  for (const key of keys) {
+  for (const [key, value] of overrides) {
     nextEnv[`GIT_CONFIG_KEY_${String(idx)}`] = key;
-    nextEnv[`GIT_CONFIG_VALUE_${String(idx)}`] = '';
+    nextEnv[`GIT_CONFIG_VALUE_${String(idx)}`] = value;
     idx += 1;
   }
   nextEnv.GIT_CONFIG_COUNT = String(idx);

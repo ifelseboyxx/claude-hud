@@ -41,7 +41,7 @@ Context ███░░░░░░░ 34% (68k/200k) │ 5h: 76% left (3h15m) |
 
 
 - **身份行（`identity`）**：模型与思考强度图标（`◔ low` / `◑ medium` / `◕ high` / `✦ xhigh|max`）、目录与不加锁的 Git 状态（分支、合并冲突 `=N`、远端 `↑N↓N`、去重改动文件数 `Nf` 及含安全上限未跟踪文本文件的 `+N -M` 增删行数，低于 100 列时降级为 `git:(branch) Nf`）、时长、子代理与压缩徽标、费用（订阅套餐下 `~` 表示按 API 价格的估算）、性能胶囊（最近一次请求的解码 `token/s`、`TTFT` 与 `Cache%`；缓存命中率异常下跌时 `Cache%` 变红并带 `!`，同时出现 `[! Cache -Npp]` 徽标）。行宽不够时先丢弃低优先级片段。
-- **用量行（`usage`）**：按占用着色的上下文条（`已用/容量`）、5h 与 7d 剩余配额及重置倒计时，以及节奏预测（按当前速度会在重置前耗尽时显示 `~0% <eta>`，放不下预计时间时显示 `!`）。API Key 套餐下 Claude Code 不上报配额，该片段隐藏。
+- **用量行（`usage`）**：按占用着色的上下文条（`已用/容量`；当 Claude Code 上报的 `used_percentage` 高出整窗占比超过 1pp 时标注 `compact (已用/容量)`，窄终端下随容量一并隐藏）、5h 与 7d 剩余配额及重置倒计时，以及节奏预测（按当前速度会在重置前耗尽时显示 `~0% <eta>`，放不下预计时间时显示 `!`）。API Key 套餐下 Claude Code 不上报配额，该片段隐藏。
 - **活动行（`tools`、`skills`、`mcps`、`agents`、`todos`，或单行汇总 `activity`）**：运行中（`◐`）、已完成（`✓`）与失败（`✗`）的条目，按终端宽度排布，溢出显示 `+N more`。后台子代理以 `&` 标记。
 
 ### 预设
@@ -146,7 +146,7 @@ git（不加可选锁）     ──┘
 
 | 指标 | 来源 | 精度 |
 | :--- | :--- | :--- |
-| 上下文 | stdin `context_window`（回退到 transcript 最近一次主线程请求） | 精确 |
+| 上下文 | stdin `context_window`（回退到 transcript 最近一次主线程请求） | 精确；当 0..100 范围内的 `used_percentage` 高出 `current_usage / context_window_size` 超过 1pp 时推断标注 `compact` |
 | 5h / 7d 配额 | stdin `rate_limits` | 剩余量与重置时间精确；节奏为预测 |
 | 费用、时长 | stdin `cost` | 宿主上报 |
 | `token/s` | transcript：最近一次响应的输出 token / 首个 token 到最后一个内容块的时长 | 最近一次主线程请求，仅解码阶段，含思考 token；以文本块开头的响应不显示 |

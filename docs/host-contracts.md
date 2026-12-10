@@ -15,7 +15,7 @@ Claude Code interfaces `claude-hud` depends on. Each one is read defensively: mi
 | `effort.level` | Effort Tier glyph |
 | `workspace.current_dir`, `workspace.project_dir`, `cwd` | folder, Git cwd, Frame key |
 | `transcript_path` | Activity Lines, effort and context fallbacks |
-| `context_window.context_window_size`, `used_percentage`, `current_usage.*` | context bar, `Cache%` |
+| `context_window.context_window_size`, `used_percentage`, `current_usage.*` | context bar (labels `compact` when an in-range `used_percentage` exceeds `current_usage / context_window_size` by more than 1pp; drops with capacity on narrow panes), `Cache%` |
 | `cost.total_cost_usd`, `total_duration_ms` | cost, duration |
 | `rate_limits.five_hour`, `rate_limits.seven_day` (`used_percentage`, `resets_at`) | quota and Quota Pace. Absent on API-key plans, which hides the quota segment. |
 | `session_id`, `version`, `exceeds_200k_tokens`, `cost.total_api_duration_ms`, `cost.total_lines_added`, `cost.total_lines_removed` | parsed, not rendered |

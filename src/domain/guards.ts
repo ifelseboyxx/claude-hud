@@ -42,3 +42,31 @@ export function clampNum(value: number, min: number, max: number): number {
 export function posInt(value: unknown): number {
   return isFiniteNum(value) && value > 0 ? Math.trunc(value) : 0;
 }
+
+export function sanitizeContextUsage(value: unknown): {
+  readonly input_tokens?: number;
+  readonly output_tokens?: number;
+  readonly cache_creation_input_tokens?: number;
+  readonly cache_read_input_tokens?: number;
+} | null {
+  if (!isRecord(value)) return null;
+  const input = isFiniteNum(value.input_tokens) ? value.input_tokens : undefined;
+  const output = isFiniteNum(value.output_tokens) ? value.output_tokens : undefined;
+  const cacheCreation = isFiniteNum(value.cache_creation_input_tokens) ? value.cache_creation_input_tokens : undefined;
+  const cacheRead = isFiniteNum(value.cache_read_input_tokens) ? value.cache_read_input_tokens : undefined;
+  if (
+    (input !== undefined && input < 0) ||
+    (output !== undefined && output < 0) ||
+    (cacheCreation !== undefined && cacheCreation < 0) ||
+    (cacheRead !== undefined && cacheRead < 0) ||
+    !isFiniteNum((input ?? 0) + (cacheCreation ?? 0) + (cacheRead ?? 0))
+  ) {
+    return null;
+  }
+  return {
+    input_tokens: input,
+    output_tokens: output,
+    cache_creation_input_tokens: cacheCreation,
+    cache_read_input_tokens: cacheRead,
+  };
+}

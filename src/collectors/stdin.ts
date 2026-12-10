@@ -1,5 +1,5 @@
-import { isFiniteNum, isRecord, nonEmptyStr } from '../domain/guards.ts';
-import type { ContextUsage, RateLimitWindow, StdinData } from '../domain/types.ts';
+import { isFiniteNum, isRecord, nonEmptyStr, sanitizeContextUsage } from '../domain/guards.ts';
+import type { RateLimitWindow, StdinData } from '../domain/types.ts';
 
 function str(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined;
@@ -16,17 +16,6 @@ function rec(value: unknown): Record<string, unknown> | undefined {
 function rateWindow(value: unknown): RateLimitWindow | null {
   const r = rec(value);
   return r ? { used_percentage: num(r.used_percentage) ?? null, resets_at: num(r.resets_at) ?? null } : null;
-}
-
-function usage(value: unknown): ContextUsage | null {
-  const u = rec(value);
-  if (!u) return null;
-  return {
-    input_tokens: num(u.input_tokens),
-    output_tokens: num(u.output_tokens),
-    cache_creation_input_tokens: num(u.cache_creation_input_tokens),
-    cache_read_input_tokens: num(u.cache_read_input_tokens),
-  };
 }
 
 /** The project a frame belongs to: Claude Code's launch directory, falling back to the current one. */
@@ -60,7 +49,7 @@ export function parseStdin(text: string): StdinData {
     context_window: ctx
       ? {
           context_window_size: num(ctx.context_window_size) ?? null,
-          current_usage: usage(ctx.current_usage),
+          current_usage: sanitizeContextUsage(ctx.current_usage),
           used_percentage: num(ctx.used_percentage) ?? null,
         }
       : null,
