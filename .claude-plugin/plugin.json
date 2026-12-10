@@ -1,6 +1,6 @@
 {
   "name": "terminal-hud",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Zero-credential live terminal HUD statusline, skill, and read-only MCP status tool for Claude Code.",
   "author": {
     "name": "ifelseboyxx",

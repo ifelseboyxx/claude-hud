@@ -6,9 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v0.1.3] - 2026-12-10
+
+### Highlights
+
+- Honor host global/system gitconfig and XDG ignore files during Git status collection while neutralizing configured `filter.*`/`diff.*` command drivers (including `required=true`) under a 256-override `GIT_CONFIG_COUNT` fail-closed cap.
+- Label the Context line as `compact` when Claude Code's `used_percentage` exceeds the full-window token ratio by strictly more than 1pp (eliminating floating-point boundary false positives and rejecting malformed negative or overflowing `current_usage` token counts).
+
 ### Changed
 
 - **git**: honor host global/system gitconfig and XDG ignore files by default during Git status collection while neutralizing configured `filter.*`/`diff.*` command drivers (including `required=true`) under a 256-override `GIT_CONFIG_COUNT` fail-closed cap.
+
+### Fixed
+
+- **collectors**: honor host gitconfig with bounded driver neutralization and harden compact context bounds ([64e6480](https://github.com/ifelseboyxx/claude-hud/commit/64e64806e04a05b54ae83926262e63f6b7f4d13a))
 
 ## [v0.1.2] - 2026-12-07
 
@@ -35,7 +46,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Ships as a Claude Code plugin with a `/claude-hud:hud` skill for setup, preview, configuration and clean uninstall, plus a read-only `hud_status` MCP tool hardened against async `stdout` `EPIPE`, backpressured signal shutdown, and oversized frames.
 - Standalone tracked `dist/` bundles with zero runtime dependencies, neutralized repo-local Git hooks/filters, four presets (`full`, `compact`, `minimal`, `zen`), and `unwire --purge` for zero-residue removal.
 
-[Unreleased]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.3...HEAD
+[v0.1.3]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.2...v0.1.3
 [v0.1.2]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.1...v0.1.2
 [v0.1.1]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.0...v0.1.1
 [v0.1.0]: https://github.com/ifelseboyxx/claude-hud/releases/tag/v0.1.0
