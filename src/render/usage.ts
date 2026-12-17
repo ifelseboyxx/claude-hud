@@ -27,10 +27,10 @@ function formatContext(input: HudRenderInput, withCapacity: boolean): string {
   const ctx = resolveContext(input.data, input.activity);
   if (ctx === null) return '';
   const pct = `${colorForUsedPct(ctx.pct)}${BOLD}${fmtPct(ctx.pct)}${RESET}`;
-  const basis = ctx.pctBasis === 'compact' ? 'compact ' : '';
+  const [basis, approx] = ctx.pctBasis === 'compact' ? ['compact ', '~'] : ['', ''];
   const cap =
     withCapacity && ctx.used !== null && ctx.size !== null
-      ? ` ${GRAY}${basis}(${fmtTokens(ctx.used)}/${fmtTokens(ctx.size)})${RESET}`
+      ? ` ${GRAY}${basis}(${fmtTokens(ctx.used)}/${approx}${fmtTokens(ctx.size)})${RESET}`
       : '';
   return `${GRAY}Context ${renderBar(ctx.pct)} ${pct}${cap}`;
 }

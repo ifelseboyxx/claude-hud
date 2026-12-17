@@ -19,8 +19,28 @@ type ContextPctBasis = 'window' | 'compact';
 export interface ContextDisplay {
   readonly pct: number;
   readonly used: number | null;
+  /** The denominator `pct` is measured against: the model window, or under `compact` the estimated auto-compact window. */
   readonly size: number | null;
   readonly pctBasis: ContextPctBasis;
+}
+
+/** Rounding half-width of the host's integer `used_percentage`. */
+const HOST_PCT_ROUNDING_PP = 0.5;
+
+/**
+ * The host rounds `used_percentage` to an integer against an auto-compact window it never names, so
+ * `used / pct` drifts by up to ±0.5/pct (±10% at 5%). Configured windows are round numbers (400K, 300K),
+ * so the roundest value inside the interval the rounding allows is stable across renders where the raw
+ * quotient is not. Compact basis guarantees `pct > 1`, keeping the upper bound finite.
+ */
+function estimateCompactWindow(hostUsed: number, pct: number, modelWindow: number): number {
+  const lo = (hostUsed * 100) / (pct + HOST_PCT_ROUNDING_PP);
+  const hi = Math.min(modelWindow, (hostUsed * 100) / (pct - HOST_PCT_ROUNDING_PP));
+  for (let step = 10 ** Math.floor(Math.log10(hi)); step >= 1; step /= 10) {
+    const candidate = Math.ceil(lo / step) * step;
+    if (candidate <= hi) return candidate;
+  }
+  return Math.round(hi);
 }
 
 function validUsageTotals(data: StdinData): { readonly total: number; readonly cacheRead: number } | null {
@@ -55,6 +75,9 @@ export function resolveContext(data: StdinData, activity: TranscriptActivity | n
       inRangeHostPct && hostUsed !== null && size !== null && exceedsCompactGap(pct, hostUsed, size)
         ? 'compact'
         : 'window';
+    if (pctBasis === 'compact' && hostUsed !== null && size !== null) {
+      return { pct, used: hostUsed, size: estimateCompactWindow(hostUsed, pct, size), pctBasis };
+    }
     const inferredUsed = size !== null ? (pct / 100) * size : null;
     return {
       pct,

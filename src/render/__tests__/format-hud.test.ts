@@ -142,7 +142,22 @@ void describe('formatHud', () => {
       current_usage: { input_tokens: 2, cache_creation_input_tokens: 447, cache_read_input_tokens: 214_239 },
       used_percentage: 54,
     });
-    assert.equal(lines[1], 'Context █████░░░░░ 54% compact (215k/1M)');
+    assert.equal(lines[1], 'Context █████░░░░░ 54% compact (215k/~400k)');
+  });
+
+  void it('keeps the estimated compact window stable across the integer rounding of used_percentage', () => {
+    for (const autoCompactWindow of [400_000, 300_000]) {
+      const shown = new Set<string>();
+      for (let used = autoCompactWindow * 0.05; used <= autoCompactWindow * 0.98; used += 7_919) {
+        const [, line] = renderContextOnly({
+          context_window_size: 1_000_000,
+          current_usage: { input_tokens: used },
+          used_percentage: Math.round((used / autoCompactWindow) * 100),
+        });
+        shown.add(/\/(~\d+k)\)/.exec(line ?? '')?.[1] ?? `none: ${line}`);
+      }
+      assert.deepEqual([...shown], [`~${autoCompactWindow / 1_000}k`]);
+    }
   });
 
   void it('omits the compact label when used_percentage matches the full-window ratio', () => {
@@ -175,7 +190,7 @@ void describe('formatHud', () => {
       current_usage: { input_tokens: 29 },
       used_percentage: 30.1,
     });
-    assert.equal(aboveOnePp[1], 'Context ███░░░░░░░ 30% compact (29/100)');
+    assert.equal(aboveOnePp[1], 'Context ███░░░░░░░ 30% compact (29/~95)');
   });
 
   void it('does not label context as compact when current_usage is absent from stdin', () => {
@@ -222,7 +237,7 @@ void describe('formatHud', () => {
     assert.ok(usage !== undefined);
     assert.ok(visibleLen(usage) <= lineBudget(68), `${visibleLen(usage)} > ${lineBudget(68)}: ${usage}`);
     assert.match(usage, /^Context █████░░░░░ 54% │/);
-    assert.doesNotMatch(usage, /compact|\(215k\/1M\)/);
+    assert.doesNotMatch(usage, /compact|\(215k\//);
   });
 
   void it('degrades malformed negative current_usage without labeling compact in formatHud', () => {
@@ -232,7 +247,7 @@ void describe('formatHud', () => {
       current_usage: { input_tokens: 100_000 },
       used_percentage: 50,
     });
-    assert.equal(validLines[1], 'Context █████░░░░░ 50% compact (100k/1M)');
+    assert.equal(validLines[1], 'Context █████░░░░░ 50% compact (100k/~200k)');
 
     const malformedLines = renderContextOnly({
       context_window_size: 1_000_000,
@@ -277,7 +292,7 @@ void describe('formatHud', () => {
       current_usage: { input_tokens: 200_000 },
       used_percentage: 100,
     });
-    assert.equal(inRange[1], 'Context ██████████ 100% compact (200k/1M)');
+    assert.equal(inRange[1], 'Context ██████████ 100% compact (200k/~200k)');
 
     const overMax = renderContextOnly({
       context_window_size: 1_000_000,
