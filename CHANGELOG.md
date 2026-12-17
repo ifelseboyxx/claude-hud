@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v0.1.4] - 2026-12-18
+
+### Highlights
+
+- When the Context line is labeled `compact`, its capacity now shows the auto-compact window the percentage is measured against (for example `49% compact (197k/~400k)` on Opus 5.5) instead of the 1M model window. The window is inferred from `used / used_percentage` as the roundest value the host's integer rounding allows, so it stays steady across renders.
+
+### Fixed
+
+- **render**: show the estimated auto-compact window as the compact context denominator ([e7babe9](https://github.com/ifelseboyxx/claude-hud/commit/e7babe9387c9d5a0b1e63c278d020ce960a3c094))
+
 ## [v0.1.3] - 2026-12-10
 
 ### Highlights
@@ -46,7 +56,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Ships as a Claude Code plugin with a `/claude-hud:hud` skill for setup, preview, configuration and clean uninstall, plus a read-only `hud_status` MCP tool hardened against async `stdout` `EPIPE`, backpressured signal shutdown, and oversized frames.
 - Standalone tracked `dist/` bundles with zero runtime dependencies, neutralized repo-local Git hooks/filters, four presets (`full`, `compact`, `minimal`, `zen`), and `unwire --purge` for zero-residue removal.
 
-[Unreleased]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.4...HEAD
+[v0.1.4]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.3...v0.1.4
 [v0.1.3]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.2...v0.1.3
 [v0.1.2]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.1...v0.1.2
 [v0.1.1]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.0...v0.1.1
