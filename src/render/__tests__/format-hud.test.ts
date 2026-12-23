@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { defaultConfig, PRESET_IDS } from '../../domain/config.ts';
 import type { StdinData, TranscriptActivity } from '../../domain/types.ts';
-import { stripAnsi, visibleLen } from '../ansi.ts';
+import { GRAY, RESET, stripAnsi, visibleLen, YELLOW } from '../ansi.ts';
 import { lineBudget, resolveCacheHitPct } from '../context.ts';
 import { formatHud } from '../format-hud.ts';
 import { previewFixture } from '../preview-fixture.ts';
@@ -50,10 +50,11 @@ void describe('formatHud', () => {
     const lines = render('full', 200, false);
     assert.equal(lines.length, 7);
     assert.match(lines[0] ?? '', /^\[Opus 5\.5 ✦ xhigh\] │ claude-hud git:\(main ↑1\) 6f \+503 -149 │ ◷ 47m/);
+    assert.doesNotMatch(lines[0] ?? '', /\[cmp:/);
     assert.match(lines[0] ?? '', /118\.4 token\/s · TTFT 1\.6s · Cache 94%$/);
     assert.equal(
       lines[1],
-      'Context ███░░░░░░░ 34% (68k/200k) │ 5h: 76% left (3h15m) | 7d: 42% left (4d7h · ~0% 1d23h)',
+      'Context ███░░░░░░░ 34% (68k/200k) cmp:1 │ 5h: 76% left (3h15m) | 7d: 42% left (4d7h · ~0% 1d23h)',
     );
     assert.match(lines[2] ?? '', /^ {2}◐ Bash: pnpm verify \| ✓ Read ×14/);
     assert.match(lines[5] ?? '', /^ {2}◐ Agents \(1\/2\): ◐ Explore/);
@@ -114,7 +115,7 @@ void describe('formatHud', () => {
   void it('folds context and 5h quota into the single zen row', () => {
     const lines = render('zen', 160, false);
     assert.equal(lines.length, 1);
-    assert.match(lines[0] ?? '', /Ctx 34% │ 5h 76%$/);
+    assert.match(lines[0] ?? '', /Ctx 34% cmp:1 │ 5h 76%$/);
   });
 
   void it('emits no escape sequences when color is off', () => {
@@ -199,7 +200,7 @@ void describe('formatHud', () => {
       { context_window_size: 200_000, current_usage: null, used_percentage: 40 },
       { activity: { ...fixture.activity, contextTokens: 20_000 } },
     );
-    assert.equal(lines[1], 'Context ████░░░░░░ 40% (20k/200k)');
+    assert.equal(lines[1], 'Context ████░░░░░░ 40% (20k/200k) cmp:1');
   });
 
   void it('keeps zen context percentage aligned with host used_percentage under a compact window', () => {
@@ -236,7 +237,7 @@ void describe('formatHud', () => {
     );
     assert.ok(usage !== undefined);
     assert.ok(visibleLen(usage) <= lineBudget(68), `${visibleLen(usage)} > ${lineBudget(68)}: ${usage}`);
-    assert.match(usage, /^Context █████░░░░░ 54% │/);
+    assert.match(usage, /^Context █████░░░░░ 54% cmp:1 │/);
     assert.doesNotMatch(usage, /compact|\(215k\//);
   });
 
@@ -319,7 +320,7 @@ void describe('formatHud', () => {
     const lines = renderContextOnly(overflowWindow, {
       activity: { ...fixture.activity, contextTokens: 120_000, cacheHitPct: 75 },
     });
-    assert.equal(lines[1], 'Context █████░░░░░ 50% (120k/1M)');
+    assert.equal(lines[1], 'Context █████░░░░░ 50% (120k/1M) cmp:1');
     assert.equal(
       resolveCacheHitPct(
         { context_window: overflowWindow },
@@ -327,5 +328,110 @@ void describe('formatHud', () => {
       ),
       75,
     );
+  });
+
+  void it('styles cmp:N with gray label and yellow count on usage and omits it from identity', () => {
+    const [identity, usage] = render('full', 200, true);
+    assert.ok(identity !== undefined && usage !== undefined);
+    assert.match(stripAnsi(identity), /Agents 1\/2/);
+    assert.doesNotMatch(stripAnsi(identity), /cmp:/);
+    assert.ok(usage.includes(`${GRAY}cmp:${YELLOW}1${RESET}`));
+    assert.doesNotMatch(stripAnsi(usage), /\[cmp:/);
+  });
+
+  void it('shows styled cmp:N in minimal and zen presets when badges is off and context is on', () => {
+    const [minimalIdentity, minimalUsage] = render('minimal', 160, true);
+    assert.ok(minimalIdentity !== undefined && minimalUsage !== undefined);
+    assert.doesNotMatch(stripAnsi(minimalIdentity), /cmp:/);
+    assert.ok(minimalUsage.includes(`${GRAY}cmp:${YELLOW}1${RESET}`));
+
+    const [zenLine] = render('zen', 160, true);
+    assert.ok(zenLine !== undefined);
+    assert.ok(zenLine.includes(`${GRAY}cmp:${YELLOW}1${RESET}`));
+    assert.match(stripAnsi(zenLine), /Ctx 34% cmp:1 │ 5h 76%$/);
+  });
+
+  void it('renders the auto-compact window together with compaction count on the usage row', () => {
+    const fixture = previewFixture(NOW);
+    const lines = renderContextOnly(
+      {
+        context_window_size: 1_000_000,
+        current_usage: { input_tokens: 106_000 },
+        used_percentage: 27,
+      },
+      { activity: { ...fixture.activity, compactions: 5 } },
+    );
+    assert.equal(lines[1], 'Context ███░░░░░░░ 27% compact (106k/~400k) cmp:5');
+  });
+
+  void it('drops cmp:N on tight usage rows before dropping 7d or truncating', () => {
+    const [, midUsage] = render('full', 68, false);
+    assert.equal(midUsage, 'Context ███░░░░░░░ 34% cmp:1 │ 5h: 76% left (3h15m) | 7d: 42%! left');
+
+    const [, tightUsage] = render('full', 64, false);
+    assert.equal(tightUsage, 'Context ███░░░░░░░ 34% │ 5h: 76% left (3h15m) | 7d: 42%! left');
+    assert.doesNotMatch(tightUsage ?? '', /cmp:|…/);
+  });
+
+  void it('drops cmp:N before 5h on tight zen rows so both Ctx and 5h survive', () => {
+    const [tightZen] = render('zen', 68, false);
+    assert.ok(tightZen !== undefined);
+    assert.ok(visibleLen(tightZen) <= lineBudget(68));
+    assert.match(tightZen, /Ctx 34% │ 5h 76%$/);
+    assert.doesNotMatch(tightZen, /cmp:/);
+  });
+
+  void it('sheds cmp:N on ultra-tight zen rows when Ctx is the sole part', () => {
+    const fixture = previewFixture(NOW);
+    const baseZen = defaultConfig('zen');
+    const soleCtxConfig = {
+      ...baseZen,
+      segments: { ...baseZen.segments, model: false, git: false, quota: false },
+    };
+    const hugeActivity = { ...fixture.activity, compactions: 1_234_567_890 };
+
+    const [wideLine] = formatHud(
+      { ...fixture, activity: hugeActivity, config: soleCtxConfig, termWidth: 40, nowMs: NOW },
+      { color: false },
+    );
+    assert.equal(wideLine, 'Ctx 34% cmp:1234567890');
+
+    const [tightLine] = formatHud(
+      { ...fixture, activity: hugeActivity, config: soleCtxConfig, termWidth: 21, nowMs: NOW },
+      { color: true },
+    );
+    assert.ok(tightLine !== undefined);
+    assert.equal(stripAnsi(tightLine), 'Ctx 34%');
+    assert.ok(tightLine.includes(RESET));
+  });
+
+  void it('omits cmp:N for zero or invalid compaction counts while rendering positive safe integers', () => {
+    const fixture = previewFixture(NOW);
+    const validActivity = { ...fixture.activity, compactions: 2 };
+    const [, validUsage] = formatHud(
+      { ...fixture, activity: validActivity, config: defaultConfig('full'), termWidth: 200, nowMs: NOW },
+      { color: false },
+    );
+    const [validZen] = formatHud(
+      { ...fixture, activity: validActivity, config: defaultConfig('zen'), termWidth: 160, nowMs: NOW },
+      { color: false },
+    );
+    assert.match(validUsage ?? '', /\(68k\/200k\) cmp:2 │/);
+    assert.match(validZen ?? '', /Ctx 34% cmp:2 │ 5h 76%$/);
+
+    for (const compactions of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1]) {
+      const activity = { ...fixture.activity, compactions };
+      const [identity, usage] = formatHud(
+        { ...fixture, activity, config: defaultConfig('full'), termWidth: 200, nowMs: NOW },
+        { color: false },
+      );
+      const [zen] = formatHud(
+        { ...fixture, activity, config: defaultConfig('zen'), termWidth: 160, nowMs: NOW },
+        { color: false },
+      );
+      assert.doesNotMatch(identity ?? '', /cmp:/);
+      assert.doesNotMatch(usage ?? '', /cmp:/);
+      assert.doesNotMatch(zen ?? '', /cmp:/);
+    }
   });
 });

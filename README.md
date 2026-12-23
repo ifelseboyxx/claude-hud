@@ -30,8 +30,8 @@ While Claude Code works through a turn, you want to see how full the context is,
 `full` preset (default):
 
 ```text
-[Opus 5.5 ✦ xhigh] │ claude-hud git:(main ↑1) 6f +503 -149 │ ◷ 47m │ Agents 1/2 │ [cmp:1] │ Cost ~$4.186 │ 118.4 token/s · TTFT 1.6s · Cache 94%
-Context ███░░░░░░░ 34% (68k/200k) │ 5h: 76% left (3h15m) | 7d: 42% left (4d7h · ~0% 1d23h)
+[Opus 5.5 ✦ xhigh] │ claude-hud git:(main ↑1) 6f +503 -149 │ ◷ 47m │ Agents 1/2 │ Cost ~$4.186 │ 118.4 token/s · TTFT 1.6s · Cache 94%
+Context ███░░░░░░░ 34% (68k/200k) cmp:1 │ 5h: 76% left (3h15m) | 7d: 42% left (4d7h · ~0% 1d23h)
   ◐ Bash: pnpm verify | ✓ Read ×14 | ✓ Edit ×6 | ✓ Grep ×5 | ✓ Bash ×4 | ✓ Write ×2 | ✓ WebFetch ×1
   ✓ Skills (2): tdd ×2, codebase-design
   ◐ MCPs (2): ◐ context7, github
@@ -39,8 +39,8 @@ Context ███░░░░░░░ 34% (68k/200k) │ 5h: 76% left (3h15m) |
   ▸ Wire statusLine with backup (2/4)
 ```
 
-- **Identity (`identity`)**: model with effort glyph (`◔ low` / `◑ medium` / `◕ high` / `✦ xhigh|max`), folder and non-locking Git status (branch, conflict count `=N` when present, upstream `↑N↓N`, deduplicated changed file count `Nf`, and `+N -M` line counts including bounded untracked text files; degrades to `git:(branch) Nf` below 100 columns), duration, agent and compaction badges, cost (`~` marks the API-equivalent estimate on subscription plans), and a perf capsule (latest-request decode `token/s`, `TTFT` and `Cache%`; an anomalous cache drop turns `Cache%` red with `!` and adds a `[! Cache -Npp]` badge). Lower-priority segments drop first when the row would overflow.
-- **Usage (`usage`)**: color-coded context bar (`used/size`, or `compact (used/~window)` when Claude Code's `used_percentage` exceeds the full-window ratio by more than 1pp, where `~window` is the auto-compact window estimated from `used / used_percentage` (the roundest value the integer rounding allows); drops with capacity on narrow panes), 5h and 7d remaining quota with reset countdown, and a pace forecast (`~0% <eta>` when the current burn rate runs out before reset; `!` when there is no room for the ETA). Hidden on API-key plans where Claude Code reports no rate limits.
+- **Identity (`identity`)**: model with effort glyph (`◔ low` / `◑ medium` / `◕ high` / `✦ xhigh|max`), folder and non-locking Git status (branch, conflict count `=N` when present, upstream `↑N↓N`, deduplicated changed file count `Nf`, and `+N -M` line counts including bounded untracked text files; degrades to `git:(branch) Nf` below 100 columns), duration, agent badge, cost (`~` marks the API-equivalent estimate on subscription plans), and a perf capsule (latest-request decode `token/s`, `TTFT` and `Cache%`; an anomalous cache drop turns `Cache%` red with `!` and adds a `[! Cache -Npp]` badge). Lower-priority segments drop first when the row would overflow.
+- **Usage (`usage`)**: color-coded context bar (`used/size`, or `compact (used/~window)` when Claude Code's `used_percentage` exceeds the full-window ratio by more than 1pp, where `~window` is the auto-compact window estimated from `used / used_percentage` (the roundest value the integer rounding allows); drops with capacity on narrow panes; followed by `cmp:N` after compactions), 5h and 7d remaining quota with reset countdown, and a pace forecast (`~0% <eta>` when the current burn rate runs out before reset; `!` when there is no room for the ETA). Hidden on API-key plans where Claude Code reports no rate limits.
 - **Activity (`tools`, `skills`, `mcps`, `agents`, `todos`, or the one-row `activity` summary)**: running (`◐`), completed (`✓`) and failed (`✗`) items, packed to the terminal width with `+N more`. Background agents are marked `&`.
 
 ### Presets
@@ -146,6 +146,7 @@ git (no optional locks)─┘
 | Metric | Source | Fidelity |
 | :--- | :--- | :--- |
 | Context | stdin `context_window` (transcript last main-thread request as fallback) | exact; infers `compact` when an in-range `used_percentage` exceeds `current_usage / context_window_size` by more than 1pp, then shows the auto-compact window estimated from `current_usage / used_percentage` (the roundest value the integer rounding allows) |
+| Compaction count (`cmp:N`) | transcript `system` / `compact_boundary` | exact; appended to `Context` / `Ctx` once compacted, gated by the `context` segment |
 | 5h / 7d quota | stdin `rate_limits` | exact remaining and reset; pace is a forecast |
 | Cost, duration | stdin `cost` | host-reported |
 | `token/s` | transcript: latest response's output tokens over first token to last content block | latest main-thread request, decode only, includes thinking tokens; hidden when the response opens with a text block |

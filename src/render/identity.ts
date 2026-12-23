@@ -27,7 +27,7 @@ import {
   SEP,
   YELLOW,
 } from './ansi.ts';
-import { lineBudget, resolveCacheHitPct, resolveContext } from './context.ts';
+import { formatCompactionTag, lineBudget, resolveCacheHitPct, resolveContext } from './context.ts';
 import { fitParts, type Part } from './pack-line.ts';
 
 const CACHE_GOOD_PCT = 80;
@@ -42,6 +42,7 @@ const PRIORITY = {
   git: 80,
   contextTail: 70,
   quotaTail: 60,
+  contextCompaction: 55,
   duration: 50,
   badges: 40,
   cost: 30,
@@ -113,7 +114,6 @@ function formatBadges(activity: TranscriptActivity | null): string[] {
       `${BRIGHT_MAGENTA}Agents ${running > 0 ? BRIGHT_YELLOW : GRAY}${running}${GRAY}/${agents.length}${RESET}`,
     );
   }
-  if ((activity?.compactions ?? 0) > 0) badges.push(`${GRAY}[cmp:${activity?.compactions ?? 0}]${RESET}`);
   const cacheDrop = activity?.cacheDropPp ?? null;
   if (cacheDrop !== null) badges.push(`${BOLD}${BRIGHT_RED}[! Cache -${cacheDrop}pp]${RESET}`);
   return badges;
@@ -167,9 +167,11 @@ function foldedUsageTails(input: HudRenderInput): Part[] {
   const tails: Part[] = [];
   const ctx = config.segments.context ? resolveContext(data, activity) : null;
   if (ctx !== null) {
+    const cmpTag = formatCompactionTag(ctx.compactions);
     tails.push({
       text: `${GRAY}Ctx ${colorForUsedPct(ctx.pct)}${BOLD}${fmtPct(ctx.pct)}${RESET}`,
       priority: PRIORITY.contextTail,
+      ...(cmpTag.length > 0 ? { suffix: { text: ` ${cmpTag}`, priority: PRIORITY.contextCompaction } } : {}),
     });
   }
   const fiveHour = config.segments.quota ? resolveQuotaWindows(data, input.nowMs / MS_PER_SEC)[0] : undefined;

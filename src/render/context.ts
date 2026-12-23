@@ -1,6 +1,7 @@
 import { DEFAULT_TERM_WIDTH } from '../domain/config.ts';
 import { isFiniteNum, sanitizeContextUsage } from '../domain/guards.ts';
 import type { StdinData, TranscriptActivity } from '../domain/types.ts';
+import { GRAY, RESET, YELLOW } from './ansi.ts';
 
 /** Usable columns for one line; one column is kept free so the host never wraps. */
 export function lineBudget(termWidth: number): number {
@@ -22,6 +23,16 @@ export interface ContextDisplay {
   /** The denominator `pct` is measured against: the model window, or under `compact` the estimated auto-compact window. */
   readonly size: number | null;
   readonly pctBasis: ContextPctBasis;
+  readonly compactions: number;
+}
+
+function safeCompactionCount(value: number | undefined): number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : 0;
+}
+
+export function formatCompactionTag(compactions: number): string {
+  const count = safeCompactionCount(compactions);
+  return count > 0 ? `${GRAY}cmp:${YELLOW}${count}${RESET}` : '';
 }
 
 /** Rounding half-width of the host's integer `used_percentage`. */
@@ -63,6 +74,7 @@ function exceedsCompactGap(pct: number, hostUsed: number, size: number): boolean
 
 /** Context fill: host percentage first, then host usage, then the transcript's last main-thread request. */
 export function resolveContext(data: StdinData, activity: TranscriptActivity | null): ContextDisplay | null {
+  const compactions = safeCompactionCount(activity?.compactions);
   const sizeRaw = data.context_window?.context_window_size;
   const size = isFiniteNum(sizeRaw) && sizeRaw > 0 ? sizeRaw : null;
   const hostUsed = validUsageTotals(data)?.total ?? null;
@@ -76,7 +88,7 @@ export function resolveContext(data: StdinData, activity: TranscriptActivity | n
         ? 'compact'
         : 'window';
     if (pctBasis === 'compact' && hostUsed !== null && size !== null) {
-      return { pct, used: hostUsed, size: estimateCompactWindow(hostUsed, pct, size), pctBasis };
+      return { pct, used: hostUsed, size: estimateCompactWindow(hostUsed, pct, size), pctBasis, compactions };
     }
     const inferredUsed = size !== null ? (pct / 100) * size : null;
     return {
@@ -84,13 +96,14 @@ export function resolveContext(data: StdinData, activity: TranscriptActivity | n
       used: used ?? (isFiniteNum(inferredUsed) ? inferredUsed : null),
       size,
       pctBasis,
+      compactions,
     };
   }
   if (used !== null && size !== null) {
-    return { pct: Math.min(100, (used / size) * 100), used, size, pctBasis: 'window' };
+    return { pct: Math.min(100, (used / size) * 100), used, size, pctBasis: 'window', compactions };
   }
   // Before the first turn there is no usage yet; an empty bar is more honest than hiding the row.
-  if (size !== null) return { pct: 0, used: 0, size, pctBasis: 'window' };
+  if (size !== null) return { pct: 0, used: 0, size, pctBasis: 'window', compactions };
   return null;
 }
 

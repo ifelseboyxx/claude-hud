@@ -31,7 +31,7 @@ Read-only and incremental. Only paths that resolve inside the Claude Config Dir 
 | `type: "user"` string prompt with `<command-name>/name</command-name>`, then an `isMeta: true` entry whose first text starts with `Base directory for this skill:` and has no `sourceToolUseID` | user-typed slash skills; built-in commands log no skill body, model-invoked bodies carry `sourceToolUseID` |
 | `message.usage` (`input_tokens`, `cache_*_input_tokens`, `output_tokens`), `message.id`, `message.model` | context fallback, `Cache%`, cache anomaly per request, decode `token/s` (largest output count per message id) |
 | `apiBlockIndex: 0` with `thinkingDurationMs` (thinking) or `toolInputStreamMs` (tool_use), `timestamp` | `TTFT` and decode `token/s`: each content block is logged when it finishes streaming, so log time minus stream time is its first token. TTFT runs from the latest main-thread `user` entry; decode runs from that first token to the response's last block |
-| `type: "system"`, `subtype: "compact_boundary"` | compaction badge and context reset |
+| `type: "system"`, `subtype: "compact_boundary"` | context compaction count (`cmp:N`) and context reset |
 | `queue-operation` enqueue / `attachment.type == "queued_command"` task notifications | background agent completion |
 | `isSidechain: true` | ignored for main-thread metrics |
 

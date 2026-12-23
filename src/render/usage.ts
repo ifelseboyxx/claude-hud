@@ -16,14 +16,14 @@ import {
   truncateToWidth,
   visibleLen,
 } from './ansi.ts';
-import { lineBudget, resolveContext } from './context.ts';
+import { formatCompactionTag, lineBudget, resolveContext } from './context.ts';
 
 interface QuotaDetail {
   readonly reset: boolean;
   readonly eta: boolean;
 }
 
-function formatContext(input: HudRenderInput, withCapacity: boolean): string {
+function formatContext(input: HudRenderInput, withCapacity: boolean, withCompaction: boolean): string {
   const ctx = resolveContext(input.data, input.activity);
   if (ctx === null) return '';
   const pct = `${colorForUsedPct(ctx.pct)}${BOLD}${fmtPct(ctx.pct)}${RESET}`;
@@ -32,7 +32,9 @@ function formatContext(input: HudRenderInput, withCapacity: boolean): string {
     withCapacity && ctx.used !== null && ctx.size !== null
       ? ` ${GRAY}${basis}(${fmtTokens(ctx.used)}/${approx}${fmtTokens(ctx.size)})${RESET}`
       : '';
-  return `${GRAY}Context ${renderBar(ctx.pct)} ${pct}${cap}`;
+  const cmpTag = withCompaction ? formatCompactionTag(ctx.compactions) : '';
+  const cmp = cmpTag.length > 0 ? ` ${cmpTag}` : '';
+  return `${GRAY}Context ${renderBar(ctx.pct)} ${pct}${cap}${cmp}`;
 }
 
 function formatQuotaWindow(w: QuotaWindow, detail: QuotaDetail): string {
@@ -57,30 +59,32 @@ function formatQuotaWindow(w: QuotaWindow, detail: QuotaDetail): string {
   return `${BRIGHT_WHITE}${w.label}: ${colorForRemainingPct(w.remainingPct)}${pctText}${RESET} ${GRAY}left${RESET}${reset}`;
 }
 
-/**
- * Degrades in steps until it fits: drop the 7d pace ETA, then the context capacity,
- * then 7d reset details, then 7d entirely, then 5h details.
- */
 export function buildUsageLine(input: HudRenderInput): string {
   const { config } = input;
   const budget = lineBudget(input.termWidth);
   const windows = config.segments.quota ? resolveQuotaWindows(input.data, input.nowMs / 1000) : [];
   const [primary, secondary] = windows;
   const full: QuotaDetail = { reset: true, eta: true };
-  const steps: ReadonlyArray<{ cap: boolean; q1: QuotaDetail | null; q2: QuotaDetail | null }> = [
-    { cap: true, q1: full, q2: full },
-    { cap: true, q1: full, q2: { reset: true, eta: false } },
-    { cap: false, q1: full, q2: { reset: true, eta: false } },
-    { cap: false, q1: full, q2: { reset: false, eta: false } },
-    { cap: false, q1: full, q2: null },
-    { cap: false, q1: { reset: false, eta: false }, q2: null },
+  const steps: ReadonlyArray<{
+    readonly cap: boolean;
+    readonly cmp: boolean;
+    readonly q1: QuotaDetail | null;
+    readonly q2: QuotaDetail | null;
+  }> = [
+    { cap: true, cmp: true, q1: full, q2: full },
+    { cap: true, cmp: true, q1: full, q2: { reset: true, eta: false } },
+    { cap: false, cmp: true, q1: full, q2: { reset: true, eta: false } },
+    { cap: false, cmp: true, q1: full, q2: { reset: false, eta: false } },
+    { cap: false, cmp: false, q1: full, q2: { reset: false, eta: false } },
+    { cap: false, cmp: false, q1: full, q2: null },
+    { cap: false, cmp: false, q1: { reset: false, eta: false }, q2: null },
   ];
 
   let line = '';
   for (const step of steps) {
     const items: string[] = [];
     if (config.segments.context) {
-      const ctx = formatContext(input, step.cap);
+      const ctx = formatContext(input, step.cap, step.cmp);
       if (ctx.length > 0) items.push(ctx);
     }
     const quotas: string[] = [];
