@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v0.1.5] - 2026-12-23
+
+### Highlights
+
+- Moved the compaction indicator off the identity row and onto the `Context` segment as unbracketed `cmp:N` (gray label with yellow count, for example `Context ███░░░░░░░ 34% (68k/200k) cmp:1`, and `Ctx 34% cmp:1` in `zen`), aligned with `agy-hud`. On tight panes, `cmp:N` survives capacity shedding and drops cleanly before `5h`/`7d` quotas or truncation.
+
+### Fixed
+
+- **render**: render compaction count as cmp:N on Context ([8bed41c](https://github.com/ifelseboyxx/claude-hud/commit/8bed41c624defc3d6116b20a1397badbe80bc758))
+
 ## [v0.1.4] - 2026-12-18
 
 ### Highlights
@@ -56,7 +66,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Ships as a Claude Code plugin with a `/claude-hud:hud` skill for setup, preview, configuration and clean uninstall, plus a read-only `hud_status` MCP tool hardened against async `stdout` `EPIPE`, backpressured signal shutdown, and oversized frames.
 - Standalone tracked `dist/` bundles with zero runtime dependencies, neutralized repo-local Git hooks/filters, four presets (`full`, `compact`, `minimal`, `zen`), and `unwire --purge` for zero-residue removal.
 
-[Unreleased]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.5...HEAD
+[v0.1.5]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.4...v0.1.5
 [v0.1.4]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.3...v0.1.4
 [v0.1.3]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.2...v0.1.3
 [v0.1.2]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.1...v0.1.2
