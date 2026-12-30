@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v0.2.1] - 2026-12-30
+
+### Fixed
+
+- **render**: show only the coding agents this session dispatched. Runs started by another client, such as Codex, or by another Claude Code window in the same project no longer appear. Runs that do not name their client or session are still shown. ([a078e0b](https://github.com/ifelseboyxx/claude-hud/commit/a078e0b98fadf117af8476ba7ea96dd639417866))
+- **docs**: `hud_status` now says that it shows the window that rendered last when several are open in one project.
+
 ## [v0.2.0] - 2026-12-30
 
 ### Highlights
@@ -85,7 +92,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Ships as a Claude Code plugin with a `/claude-hud:hud` skill for setup, preview, configuration and clean uninstall, plus a read-only `hud_status` MCP tool hardened against async `stdout` `EPIPE`, backpressured signal shutdown, and oversized frames.
 - Standalone tracked `dist/` bundles with zero runtime dependencies, neutralized repo-local Git hooks/filters, four presets (`full`, `compact`, `minimal`, `zen`), and `unwire --purge` for zero-residue removal.
 
-[Unreleased]: https://github.com/ifelseboyxx/claude-hud/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ifelseboyxx/claude-hud/compare/v0.2.1...HEAD
+[v0.2.1]: https://github.com/ifelseboyxx/claude-hud/compare/v0.2.0...v0.2.1
 [v0.2.0]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.5...v0.2.0
 [v0.1.5]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.4...v0.1.5
 [v0.1.4]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.3...v0.1.4

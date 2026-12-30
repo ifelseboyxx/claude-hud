@@ -36,7 +36,7 @@ const STATUS_TOOL: ToolDefinition = {
   name: STATUS_TOOL_NAME,
   title: 'Claude HUD status',
   description:
-    "Read-only snapshot of this project's Claude Code session as last rendered by the claude-hud status line: model and effort, context fill, 5h/7d quota, cost, Git, and active tools, skills, MCPs, agents and todos.",
+    "Read-only snapshot of this project's Claude Code session as last rendered by the claude-hud status line: model and effort, context fill, 5h/7d quota, cost, Git, and active tools, skills, MCPs, agents and todos. With several windows open in one project, it shows the one that rendered last.",
   inputSchema: {
     type: 'object',
     properties: {

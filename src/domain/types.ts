@@ -148,6 +148,9 @@ export type ProgressJob = ProgressJobBase &
 /** One Agent Progress v1 file: the jobs of a single dispatch. */
 export interface ProgressFile {
   readonly pid: number;
+  /** Dispatching client, or an empty string when the writer could not tell. */
+  readonly caller: string;
+  readonly sessionId: string | undefined;
   readonly cwd: string;
   readonly closedAtMs: number | null;
   readonly jobs: readonly ProgressJob[];

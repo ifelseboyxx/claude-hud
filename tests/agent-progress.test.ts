@@ -66,14 +66,14 @@ function publish(jobs: readonly Json[], overrides: Json = {}): void {
   writeJson(nextFilePath(), progressFile(jobs, overrides));
 }
 
-function render(termWidth = 120, preset: PresetId = 'full', dir = progressDir): string[] {
+function render(termWidth = 120, preset: PresetId = 'full', dir = progressDir, sessionId?: string): string[] {
   const env = {
     AGENT_PROGRESS_DIR: dir,
     XDG_CONFIG_HOME: path.join(root, 'config'),
     XDG_CACHE_HOME: path.join(root, 'cache'),
     CLAUDE_CONFIG_DIR: path.join(root, 'claude'),
   };
-  const data = { cwd: project, model: { display_name: 'Opus 5.5' } };
+  const data = { cwd: project, session_id: sessionId, model: { display_name: 'Opus 5.5' } };
   const config = defaultConfig(preset);
   return formatHud(collectRenderInput(data, { env, nowMs: NOW_SEC * 1000, termWidth, config }), { color: false });
 }
@@ -161,6 +161,25 @@ void describe('dispatched agent rows', () => {
     assert.equal(agentRows().length, 1);
   });
 
+  void it('hides jobs that another client or another Claude Code session dispatched', () => {
+    publish([job({ title: 'mine' })], { session_id: 's1' });
+    publish([job({ title: 'unnamed' })], { caller: '', session_id: '' });
+    publish([job({ title: 'codex' })], { caller: 'codex' });
+    publish([job({ title: 'window' })], { session_id: 's2' });
+    const shown = render(120, 'full', progressDir, 's1').join('\n');
+    for (const title of ['mine', 'unnamed']) assert.match(shown, new RegExp(title));
+    assert.doesNotMatch(shown, /codex|window|more/);
+  });
+
+  void it('shows every Claude Code job of the project while its own session is unknown', () => {
+    publish([job({ title: 'first' })], { session_id: 's1' });
+    publish([job({ title: 'second' })], { session_id: 's2' });
+    publish([job({ title: 'codex' })], { caller: 'codex' });
+    const shown = agentRows().join('\n');
+    for (const title of ['first', 'second']) assert.match(shown, new RegExp(title));
+    assert.doesNotMatch(shown, /codex/);
+  });
+
   void it('shows jobs from the same, a parent or a child directory, and no other project', () => {
     const child = path.join(project, 'app');
     mkdirSync(child);
@@ -229,6 +248,7 @@ void describe('dispatched agent rows', () => {
       { source: undefined },
       { cwd: `${project}/x\0y` },
       { caller: null },
+      { session_id: 7 },
       { started_at: 'soon' },
       { closed_at: 1e300 },
       { pid: 2 ** 31 },

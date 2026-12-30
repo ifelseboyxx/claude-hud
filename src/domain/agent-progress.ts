@@ -69,15 +69,17 @@ export function parseAgentProgress(text: string): ProgressFile | null {
     return null;
   }
   if (!isRecord(raw) || raw.version !== FORMAT_VERSION || !Array.isArray(raw.jobs)) return null;
-  const { pid, source, caller, started_at: startedAt, closed_at: closedAt } = raw;
+  const { pid, source, caller, session_id: sessionId, started_at: startedAt, closed_at: closedAt } = raw;
   if (typeof source !== 'string' || typeof caller !== 'string' || !isUnixSec(startedAt)) return null;
+  if (sessionId !== undefined && typeof sessionId !== 'string') return null;
   const cwd = nonEmptyStr(raw.cwd);
   if (cwd === undefined || cwd.includes('\0') || !isFiniteNum(pid) || !Number.isInteger(pid)) return null;
   if (pid < 1 || pid > MAX_PID) return null;
   if (closedAt !== null && !isUnixSec(closedAt)) return null;
   const jobs = raw.jobs.map(parseJob);
   if (!jobs.every((job) => job !== null)) return null;
-  return { pid, cwd, closedAtMs: closedAt === null ? null : closedAt * MS_PER_SEC, jobs };
+  const closedAtMs = closedAt === null ? null : closedAt * MS_PER_SEC;
+  return { pid, caller, sessionId: nonEmptyStr(sessionId), cwd, closedAtMs, jobs };
 }
 
 export type ProgressPhase = 'active' | 'quiet' | 'stalled' | 'interrupted' | Exclude<ProgressJob['state'], 'running'>;
