@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- **render**: show only the coding agents this session dispatched. Runs started by another client, such as Codex, or by another Claude Code window in the same project no longer appear. Runs that do not name their client or session are still shown.
+- **docs**: `hud_status` now says that it shows the window that rendered last when several are open in one project.
+
 ## [v0.2.0] - 2026-12-30
 
 ### Highlights

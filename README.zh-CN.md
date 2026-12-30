@@ -43,7 +43,7 @@ Context ███░░░░░░░ 34% (68k/200k) cmp:1 │ 5h: 76% left (3h
 - **身份行（`identity`）**：模型与思考强度图标（`◔ low` / `◑ medium` / `◕ high` / `✦ xhigh|max`）、目录与不加锁的 Git 状态（分支、合并冲突 `=N`、远端 `↑N↓N`、去重改动文件数 `Nf` 及含安全上限未跟踪文本文件的 `+N -M` 增删行数，低于 100 列时降级为 `git:(branch) Nf`）、时长、子代理徽标、费用（订阅套餐下 `~` 表示按 API 价格的估算）、性能胶囊（最近一次请求的解码 `token/s`、`TTFT` 与 `Cache%`；缓存命中率异常下跌时 `Cache%` 变红并带 `!`，同时出现 `[! Cache -Npp]` 徽标）。行宽不够时先丢弃低优先级片段。
 - **用量行（`usage`）**：按占用着色的上下文条（`已用/容量`；当 Claude Code 上报的 `used_percentage` 高出整窗占比超过 1pp 时标注 `compact (已用/~压缩窗口)`，其中 `~压缩窗口` 是按 `已用 / used_percentage` 估算的自动压缩窗口，窄终端下随容量一并隐藏；发生压缩后附带 `cmp:N` 计数）、5h 与 7d 剩余配额及重置倒计时，以及节奏预测（按当前速度会在重置前耗尽时显示 `~0% <eta>`，放不下预计时间时显示 `!`）。API Key 套餐下 Claude Code 不上报配额，该片段隐藏。
 - **活动行（`tools`、`skills`、`mcps`、`agents`、`todos`，或单行汇总 `activity`）**：运行中（`◐`）、已完成（`✓`）与失败（`✗`）的条目，按终端宽度排布，溢出显示 `+N more`。后台子代理以 `&` 标记。
-- **外派 Agent**：从当前项目派出其他编程 Agent 的工具只要写出 [Agent Progress](docs/host-contracts.md#agent-progress-files-v1) 进度文件，任何预设下都会在末尾显示最多三行，例如 `◐ Gemini Rewrite intro 03:42 · run pnpm test · 17 steps · 4s ago`。`◌ … quiet` 表示 90 秒没有动静，`! … no activity` 表示 5 分钟没有动静。无需配置，整次派发结束 30 秒后自动消失。
+- **外派 Agent**：当前会话通过工具派出其他编程 Agent，该工具只要写出 [Agent Progress](docs/host-contracts.md#agent-progress-files-v1) 进度文件，任何预设下都会在末尾显示最多三行，例如 `◐ Gemini Rewrite intro 03:42 · run pnpm test · 17 steps · 4s ago`。`◌ … quiet` 表示 90 秒没有动静，`! … no activity` 表示 5 分钟没有动静。其他客户端或其他 Claude Code 窗口派出的不显示。无需配置，整次派发结束 30 秒后自动消失。
 
 ### 预设
 
@@ -117,7 +117,7 @@ claude-hud configure --show                         # 查看生效配置
 
 ## MCP 工具（`hud_status`）
 
-插件注册一个 stdio MCP 服务，只提供一个只读工具 `hud_status`：以纯文本重渲染当前项目最近一帧状态栏，让模型无需读取 transcript 就能回答“上下文还剩多少”“配额还剩多少”。可选参数 `width`（40..240）。项目尚无帧时，工具会如实说明并提示运行 `/terminal-hud:hud setup`。
+插件注册一个 stdio MCP 服务，只提供一个只读工具 `hud_status`：以纯文本重渲染当前项目最近一帧状态栏，让模型无需读取 transcript 就能回答“上下文还剩多少”“配额还剩多少”。同一项目开了多个窗口时，显示最后刷新的那个。可选参数 `width`（40..240）。项目尚无帧时，工具会如实说明并提示运行 `/terminal-hud:hud setup`。
 
 ## 卸载
 

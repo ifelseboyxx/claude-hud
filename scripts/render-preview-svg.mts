@@ -90,6 +90,8 @@ function dispatchedRun(): ProgressRun {
   });
   return {
     pid: 1,
+    caller: 'claude',
+    sessionId: undefined,
     cwd: '/Users/me/work/claude-hud',
     closedAtMs: null,
     isDispatcherAlive: true,

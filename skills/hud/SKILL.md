@@ -68,7 +68,7 @@ Claude Code plugins cannot set `statusLine` themselves, so setup writes it to `s
 
 ## 4. Session Status for the Model (`hud_status` MCP Tool)
 
-When the user asks about the current session's context fill, quota, cost or active tools, prefer the plugin's read-only `hud_status` MCP tool over reading transcripts. It re-renders this project's latest status line frame as plain text (optional `width` 40..240). If it reports that there is no frame yet, the status line is not wired for this project: offer setup.
+When the user asks about the current session's context fill, quota, cost or active tools, prefer the plugin's read-only `hud_status` MCP tool over reading transcripts. It re-renders this project's latest status line frame as plain text (optional `width` 40..240). With several windows open in one project, that is the window that rendered last, which may not be this one. If it reports that there is no frame yet, the status line is not wired for this project: offer setup.
 
 ## 5. `/terminal-hud:hud uninstall` (Detach First, Then Remove)
 

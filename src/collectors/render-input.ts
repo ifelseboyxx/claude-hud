@@ -29,6 +29,6 @@ export function collectRenderInput(data: StdinData, options: CollectOptions): Hu
   const sessionDirs = [data.workspace?.current_dir, data.workspace?.project_dir, data.cwd].flatMap(
     (dir) => nonEmptyStr(dir) ?? [],
   );
-  const agentProgress = collectAgentProgress(sessionDirs, env);
+  const agentProgress = collectAgentProgress(sessionDirs, nonEmptyStr(data.session_id), env);
   return { data, config, activity, git, agentProgress, termWidth: options.termWidth, nowMs };
 }

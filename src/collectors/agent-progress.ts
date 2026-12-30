@@ -3,13 +3,14 @@ import path from 'node:path';
 
 import { parseAgentProgress } from '../domain/agent-progress.ts';
 import { getErrCode } from '../domain/guards.ts';
-import type { ProgressRun } from '../domain/types.ts';
+import type { ProgressFile, ProgressRun } from '../domain/types.ts';
 import { readRegularFileBounded, realpathStrictSync } from '../platform/atomic-fs.ts';
 import { agentProgressDir, isSameOrDescendantPath, toComparePath } from '../platform/paths.ts';
 
 // Above a busy day of dispatches: files of other projects count too, and must not push this project's out.
 const MAX_FILES = 256;
 const MAX_FILE_BYTES = 128 * 1024;
+const HOST_CALLER = 'claude';
 const FILE_NAME_RE = /^(\d+)-\d+\.json$/;
 
 /** Names start with the dispatch time in ms, so the newest files are found without a stat per entry. */
@@ -45,15 +46,25 @@ function isProcessAlive(pid: number): boolean {
   }
 }
 
-/** Agent Progress runs dispatched from the session's project: same directory, or one contains the other. */
-export function collectAgentProgress(sessionDirs: readonly string[], env: NodeJS.ProcessEnv): ProgressRun[] {
+/** Several clients and windows can share one project. A run that does not say who dispatched it stays visible. */
+function isOwnRun(run: ProgressFile, sessionId: string | undefined): boolean {
+  if (run.caller !== '' && run.caller !== HOST_CALLER) return false;
+  return sessionId === undefined || run.sessionId === undefined || run.sessionId === sessionId;
+}
+
+/** Agent Progress runs this session dispatched in its project: same directory, or one contains the other. */
+export function collectAgentProgress(
+  sessionDirs: readonly string[],
+  sessionId: string | undefined,
+  env: NodeJS.ProcessEnv,
+): ProgressRun[] {
   const files = newestFiles(agentProgressDir(env));
   if (files.length === 0) return [];
   const projectDirs = [...new Set(sessionDirs)].filter((dir) => path.isAbsolute(dir)).map(canonicalDir);
   return files.flatMap((file) => {
     const text = readRegularFileBounded(file, MAX_FILE_BYTES)?.toString('utf8');
     const progress = text === undefined ? null : parseAgentProgress(text);
-    if (progress === null || !path.isAbsolute(progress.cwd)) return [];
+    if (progress === null || !isOwnRun(progress, sessionId) || !path.isAbsolute(progress.cwd)) return [];
     const runDir = canonicalDir(progress.cwd);
     const isSameProject = projectDirs.some(
       (dir) => isSameOrDescendantPath(dir, runDir) || isSameOrDescendantPath(runDir, dir),
