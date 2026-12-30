@@ -17,7 +17,7 @@ Model and effort, Git, cost, throughput, TTFT, cache hit rate, context, 5h/7d qu
 
 <img src="assets/preview.svg" width="100%" alt="claude-hud status line rendered for the full and compact presets: model, git, cost, throughput, context bar, quotas, tools, skills, MCP servers, agents and todos">
 
-<img src="assets/dispatched-agents.png" width="100%" alt="claude-hud in a live Claude Code session: identity, usage and activity lines, followed by rows for Gemini and Codex agents dispatched from the project">
+<img src="assets/dispatched-agents.svg" width="100%" alt="claude-hud on a sample session: identity, usage and activity lines, followed by rows for Gemini and Codex agents dispatched from the project">
 
 </div>
 

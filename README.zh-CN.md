@@ -17,7 +17,7 @@
 
 <img src="assets/preview.svg" width="100%" alt="claude-hud 在 full 与 compact 预设下的状态栏渲染：模型、Git、费用、吞吐、上下文条、配额、工具、技能、MCP 服务、子代理与待办">
 
-<img src="assets/dispatched-agents.png" width="100%" alt="claude-hud 在真实 Claude Code 会话中的效果：身份行、用量行、活动行，以及从本项目派出的 Gemini、Codex 外派 Agent 行">
+<img src="assets/dispatched-agents.svg" width="100%" alt="claude-hud 在示例会话中的渲染：身份行、用量行、活动行，以及从本项目派出的 Gemini、Codex 外派 Agent 行">
 
 </div>
 
