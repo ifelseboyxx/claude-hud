@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { defaultConfig, type PresetId } from '../src/domain/config.ts';
+import { defaultConfig } from '../src/domain/config.ts';
 import type { ProgressJob, ProgressRun } from '../src/domain/types.ts';
 import { isMainEntry } from '../src/platform/main-entry.ts';
 import { formatHud } from '../src/render/format-hud.ts';
@@ -12,7 +12,6 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 // Fixed clock so the committed asset is reproducible.
 const PREVIEW_NOW_MS = Date.UTC(2026, 11, 3, 12, 0, 0);
 const PREVIEW_WIDTH_COLS = 120;
-const PREVIEW_PRESETS: readonly PresetId[] = ['full', 'compact'];
 const LINE_HEIGHT_PX = 22;
 const PAD_TOP_PX = 56;
 const PAD_BOTTOM_PX = 24;
@@ -76,7 +75,7 @@ function ansiLineToTspans(line: string): string {
   return out;
 }
 
-/** Fictional dispatched agents, so the second asset needs no screenshot of a real session. */
+/** Fictional dispatched agents, so the asset needs no screenshot of a real session. */
 function dispatchedRun(): ProgressRun {
   const job = (name: string, title: string, target: string, steps: number, ageSec: number): ProgressJob => ({
     name,
@@ -102,18 +101,6 @@ function dispatchedRun(): ProgressRun {
       job('Kimi', 'Translate release notes', 'pnpm validate', 5, 42),
     ],
   };
-}
-
-export function buildPreviewSvg(): string {
-  const fixture = previewFixture(PREVIEW_NOW_MS);
-  const displayLines: string[] = [];
-  for (const preset of PREVIEW_PRESETS) {
-    if (displayLines.length > 0) displayLines.push('');
-    displayLines.push(`$ claude-hud preview --preset ${preset}`);
-    const input = { ...fixture, config: defaultConfig(preset), termWidth: PREVIEW_WIDTH_COLS, nowMs: PREVIEW_NOW_MS };
-    displayLines.push(...formatHud(input, { color: true }));
-  }
-  return renderTerminalSvg(displayLines);
 }
 
 export function buildDispatchedAgentsSvg(): string {
@@ -155,12 +142,8 @@ function renderTerminalSvg(displayLines: readonly string[]): string {
 }
 
 if (isMainEntry(import.meta.url)) {
-  const assetsDir = path.join(REPO_ROOT, 'assets');
-  mkdirSync(assetsDir, { recursive: true });
-  const assets = { 'preview.svg': buildPreviewSvg(), 'dispatched-agents.svg': buildDispatchedAgentsSvg() };
-  for (const [name, svg] of Object.entries(assets)) {
-    const outPath = path.join(assetsDir, name);
-    writeFileSync(outPath, svg, 'utf8');
-    process.stdout.write(`[OK] wrote ${outPath}\n`);
-  }
+  const outPath = path.join(REPO_ROOT, 'assets', 'dispatched-agents.svg');
+  mkdirSync(path.dirname(outPath), { recursive: true });
+  writeFileSync(outPath, buildDispatchedAgentsSvg(), 'utf8');
+  process.stdout.write(`[OK] wrote ${outPath}\n`);
 }

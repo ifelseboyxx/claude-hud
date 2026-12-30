@@ -15,8 +15,6 @@ Model and effort, Git, cost, throughput, TTFT, cache hit rate, context, 5h/7d qu
 
 [Install](#install) · [What you see](#what-you-see) · [Configure](#preview-and-configure) · [MCP tool](#mcp-tool-hud_status) · [Uninstall](#uninstall) · [简体中文](README.zh-CN.md)
 
-<img src="assets/preview.svg" width="100%" alt="claude-hud status line rendered for the full and compact presets: model, git, cost, throughput, context bar, quotas, tools, skills, MCP servers, agents and todos">
-
 <img src="assets/dispatched-agents.svg" width="100%" alt="claude-hud on a sample session: identity, usage and activity lines, followed by rows for Gemini and Codex agents dispatched from the project">
 
 </div>
@@ -172,7 +170,7 @@ pnpm install --frozen-lockfile
 pnpm verify        # lint, format:check, typecheck, validate, build, dist:check, test
 pnpm check:fast    # fast static loop
 pnpm dev           # live-reloading preview of README and docs
-pnpm preview:svg   # regenerate assets/preview.svg
+pnpm preview:svg   # regenerate assets/dispatched-agents.svg
 ```
 
 `dist/` is tracked on `main` ([ADR-0001](docs/adr/0001-track-standalone-dist-on-main.md)); commit the rebuilt bundles with every source change. See [CONTRIBUTING.md](CONTRIBUTING.md), [RELEASING.md](RELEASING.md) and [CHANGELOG.md](CHANGELOG.md).

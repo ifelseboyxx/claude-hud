@@ -15,8 +15,6 @@
 
 [安装](#安装) · [显示内容](#显示内容) · [配置](#预览与配置) · [MCP 工具](#mcp-工具hud_status) · [卸载](#卸载) · [English](README.md)
 
-<img src="assets/preview.svg" width="100%" alt="claude-hud 在 full 与 compact 预设下的状态栏渲染：模型、Git、费用、吞吐、上下文条、配额、工具、技能、MCP 服务、子代理与待办">
-
 <img src="assets/dispatched-agents.svg" width="100%" alt="claude-hud 在示例会话中的渲染：身份行、用量行、活动行，以及从本项目派出的 Gemini、Codex 外派 Agent 行">
 
 </div>
@@ -173,7 +171,7 @@ pnpm install --frozen-lockfile
 pnpm verify        # lint、format:check、typecheck、validate、build、dist:check、test
 pnpm check:fast    # 快速静态检查
 pnpm dev           # 实时预览 README 与文档
-pnpm preview:svg   # 重新生成 assets/preview.svg
+pnpm preview:svg   # 重新生成 assets/dispatched-agents.svg
 ```
 
 `dist/` 在 `main` 上跟踪（[ADR-0001](docs/adr/0001-track-standalone-dist-on-main.md)），每次改动源码都要一并提交重新构建的产物。另见 [CONTRIBUTING.md](CONTRIBUTING.md)、[RELEASING.md](RELEASING.md) 与 [CHANGELOG.md](CHANGELOG.md)。
