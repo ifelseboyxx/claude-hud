@@ -23,16 +23,16 @@ import {
 } from './ansi.ts';
 import { packLine, type Packable, plainItem } from './pack-line.ts';
 
-const INDENT = '  ';
+export const INDENT: string = '  ';
 const MAX_RUNNING_TOOLS = 2;
 const MAX_TOOL_ITEMS = 10;
 const MAX_NAME_ITEMS = 8;
 const MAX_TODO_LEN = 60;
 const MAX_AGENT_DESC_LEN = 28;
 
-const RUNNING = `${YELLOW}◐${RESET}`;
-const DONE = `${GREEN}✓${RESET}`;
-const FAILED = `${BRIGHT_RED}✗${RESET}`;
+export const RUNNING: string = `${YELLOW}◐${RESET}`;
+export const DONE: string = `${GREEN}✓${RESET}`;
+export const FAILED: string = `${BRIGHT_RED}✗${RESET}`;
 
 function runningToolItem(tool: RunningTool): Packable {
   const name = `${CYAN}${tool.name}${RESET}`;

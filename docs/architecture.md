@@ -25,7 +25,7 @@ entry points (hud-entry, cli-entry, mcp-entry, index)
    └────┬─────┘
      render/              pure: line modules, width-aware packing, ANSI
         │
-   collectors/            read-only: stdin, transcript scan, git, frames, config store
+   collectors/            read-only: stdin, transcript scan, git, agent progress, frames, config store
         │
     platform/             paths, terminal width/color, atomic 0o600 writes
         │
@@ -41,14 +41,16 @@ entry points (hud-entry, cli-entry, mcp-entry, index)
 ```text
 statusLine stdin JSON ──> parseStdin ──┐
 transcript JSONL ──> collectTranscript ┼──> collectRenderInput ──> formatHud ──> lines
-git status/diff ──> collectGit ────────┘         (HudRenderInput)     (pure)
+git status/diff ──> collectGit ────────┤         (HudRenderInput)     (pure)
+progress files ──> collectAgentProgress ┘
 ```
 
 1. `hud-entry` reads stdin (1 MiB cap, 2 s timeout) and stores the raw JSON as the project's Frame.
 2. `collectRenderInput` resolves the config and gathers the collector data:
    - **Transcript**: the scan is incremental. Parser state and byte offset are cached per transcript (`transcript-<hash>.json`), and only complete new lines are read. A replaced file (new inode or a shrink) triggers a rescan. Transcripts that do not resolve inside the Claude Config Dir are ignored.
    - **Git**: status is cached for 3 s per repository (`git-<hash>.json`). The tracked diff is taken against `HEAD`, or against the empty tree on an unborn branch. Collection respects host global/system gitconfig and XDG ignore files while neutralizing configured `filter.*`/`diff.*` command drivers via bounded two-phase `GIT_CONFIG_COUNT` probing (capped at 256 overrides, fail-closed on overflow); concurrent external gitconfig mutations between the probe and status/diff subprocesses are a documented architectural boundary.
-3. `formatHud` renders the enabled Line Modules for the terminal width. Lower-priority Inline Segments drop first, and Activity Lines end in an Overflow Indicator.
+   - **Agent Progress**: the newest files are read on every render, uncached and bounded in count and size. Runs of other projects are dropped here, and the dispatcher's `pid` is probed with signal 0. The format is in [host contracts](host-contracts.md#agent-progress-files-v1).
+3. `formatHud` renders the enabled Line Modules for the terminal width. Lower-priority Inline Segments drop first, and Activity Lines end in an Overflow Indicator. Rows for dispatched agents follow the Line Modules under every Preset.
 
 ## Frames and the MCP Tool
 

@@ -37,6 +37,7 @@ void describe('wire / unwire', () => {
     assert.deepEqual(settings().statusLine, {
       type: 'command',
       command: buildStatusLineCommand(target.nodePath, target.entryPath),
+      refreshInterval: 5,
     });
     assert.equal(settings().model, 'opus');
     if (process.platform !== 'win32') assert.equal(fs.statSync(target.settingsPath).mode & 0o777, 0o600);
@@ -65,6 +66,50 @@ void describe('wire / unwire', () => {
     const upgraded: WireTarget = { ...oldInstall, entryPath: oldInstall.entryPath.replace('0.1.0', '0.2.0') };
     assert.equal(wireStatusLine(upgraded), 'updated');
     assert.equal(unwireStatusLine(upgraded), 'restored');
+    assert.deepEqual(settings().statusLine, foreign);
+  });
+
+  void it('adds the refresh timer to its own statusLine that has none', () => {
+    const command = buildStatusLineCommand(target.nodePath, target.entryPath);
+    fs.writeFileSync(target.settingsPath, JSON.stringify({ statusLine: { type: 'command', command } }));
+    assert.equal(wireStatusLine(target), 'updated');
+    assert.deepEqual(settings().statusLine, { type: 'command', command, refreshInterval: 5 });
+    assert.equal(fs.existsSync(target.backupPath), false);
+  });
+
+  void it('keeps a refresh timer the user set, on rewire and on upgrade', () => {
+    const command = buildStatusLineCommand(target.nodePath, target.entryPath);
+    fs.writeFileSync(
+      target.settingsPath,
+      JSON.stringify({ statusLine: { type: 'command', command, refreshInterval: 30 } }),
+    );
+    assert.equal(wireStatusLine(target), 'unchanged');
+    const upgraded: WireTarget = { ...target, nodePath: '/opt/node' };
+    assert.equal(wireStatusLine(upgraded), 'updated');
+    assert.deepEqual(settings().statusLine, {
+      type: 'command',
+      command: buildStatusLineCommand(upgraded.nodePath, upgraded.entryPath),
+      refreshInterval: 30,
+    });
+  });
+
+  void it('keeps the other settings of its own statusLine and replaces an unusable refresh timer', () => {
+    const command = buildStatusLineCommand(target.nodePath, target.entryPath);
+    for (const refreshInterval of [undefined, null, 0, 0.5, '5']) {
+      const statusLine = { type: 'command', command, padding: 0, refreshInterval };
+      fs.writeFileSync(target.settingsPath, JSON.stringify({ statusLine }));
+      assert.equal(wireStatusLine(target), 'updated', String(refreshInterval));
+      assert.deepEqual(settings().statusLine, { type: 'command', command, padding: 0, refreshInterval: 5 });
+    }
+    assert.equal(wireStatusLine(target), 'unchanged');
+  });
+
+  void it("restores a foreign statusLine with that tool's own refresh timer", () => {
+    const foreign = { type: 'command', command: 'other-hud', refreshInterval: 60 };
+    fs.writeFileSync(target.settingsPath, JSON.stringify({ statusLine: foreign }));
+    assert.equal(wireStatusLine(target), 'wired');
+    assert.equal((settings().statusLine as Record<string, unknown>).refreshInterval, 5);
+    assert.equal(unwireStatusLine(target), 'restored');
     assert.deepEqual(settings().statusLine, foreign);
   });
 

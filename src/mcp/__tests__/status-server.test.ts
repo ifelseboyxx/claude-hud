@@ -21,7 +21,11 @@ function callStatus(args: Record<string, unknown> = {}): string {
 void describe('MCP status server', () => {
   beforeEach(() => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-hud-mcp-'));
-    const env = { XDG_CACHE_HOME: path.join(root, 'cache'), XDG_CONFIG_HOME: path.join(root, 'config') };
+    const env = {
+      XDG_CACHE_HOME: path.join(root, 'cache'),
+      XDG_CONFIG_HOME: path.join(root, 'config'),
+      AGENT_PROGRESS_DIR: path.join(root, 'agent-progress'),
+    };
     ctx = { env, projectDir: path.join(root, 'project'), nowMs: () => NOW_MS };
   });
 

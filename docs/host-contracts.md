@@ -4,8 +4,8 @@ Claude Code interfaces `claude-hud` depends on. Each one is read defensively: mi
 
 ## `statusLine` Command
 
-- **Configuration**: `settings.json` → `"statusLine": { "type": "command", "command": "'<node>' '<plugin root>/dist/hud.mjs'" }`. It is written by `wire` with both paths single-quoted.
-- **Invocation**: Claude Code spawns the command on each status line update and pipes one JSON object to stdin. Every stdout line becomes one status line row, and ANSI SGR colors are honored.
+- **Configuration**: `settings.json` → `"statusLine": { "type": "command", "command": "'<node>' '<plugin root>/dist/hud.mjs'", "refreshInterval": 5 }`. It is written by `wire` with both paths single-quoted. A `refreshInterval` already set on an Owned statusLine is kept.
+- **Invocation**: Claude Code spawns the command on session events (debounced at 300 ms), and every `refreshInterval` seconds (whole seconds, minimum 1) when it is set, and pipes one JSON object to stdin. A new update cancels a run still in flight. Without `refreshInterval`, time-based rows freeze while the session is idle. Every stdout line becomes one status line row, and ANSI SGR colors are honored.
 - **Width**: the command gets no TTY. The width comes from `CLAUDE_HUD_WIDTH`, then `COLUMNS`, minus host padding, with a default of 120 columns.
 - **Stdin fields used** (all optional):
 
@@ -34,6 +34,50 @@ Read-only and incremental. Only paths that resolve inside the Claude Config Dir 
 | `type: "system"`, `subtype: "compact_boundary"` | context compaction count (`cmp:N`) and context reset |
 | `queue-operation` enqueue / `attachment.type == "queued_command"` task notifications | background agent completion |
 | `isSidechain: true` | ignored for main-thread metrics |
+
+## Agent Progress Files (v1)
+
+Progress of coding agents that a dispatcher started from this project. Any tool can write these files; the HUD only reads them, and neither side needs the other. This contract is not part of Claude Code.
+
+- **Location**: `$AGENT_PROGRESS_DIR`, else `${XDG_STATE_HOME:-~/.local/state}/agent-progress/`. The directory is `0700`. Each dispatch owns one `0600` file named `<start time in ms>-<pid>.json`, replaced atomically. The writer removes its old files; the HUD never writes or deletes there.
+- **Bounds**: each render reads the 256 newest files by name, whatever their project, skipping symlinks, non-regular files and files over 128 KiB.
+
+```json
+{
+  "version": 1,
+  "source": "example-runner",
+  "pid": 4242,
+  "caller": "claude",
+  "cwd": "/abs/project",
+  "started_at": 1798603615.8,
+  "closed_at": null,
+  "jobs": [
+    {
+      "id": "intro", "agent": "gemini", "name": "Gemini", "title": "Rewrite intro",
+      "state": "running", "started_at": 1798603615.8, "last_at": 1798603640.1, "ended_at": null,
+      "action": { "kind": "run", "target": "pnpm test" }, "steps": 17, "reason": ""
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+| :--- | :--- |
+| `started_at`, `last_at`, `ended_at`, `closed_at` | Unix seconds, fractions allowed. `last_at` is the agent's last sign of life; `closed_at` is when the whole dispatch ended. |
+| `pid`, `cwd` | the dispatcher's process and working directory (absolute) |
+| `state` | `queued`, `running`, or a final `success`, `failed`, `timeout`, `timeout_partial`, `cancelled`. `ended_at` is a number exactly when the state is final. |
+| `action` | `null`, or `kind` (`read`, `search`, `edit`, `run`, `tool`, `think`, `reply`) with a `target` that may be empty |
+| `steps`, `reason` | tool calls so far; why the job failed or timed out. The writer redacts secrets from `target` and `reason`. |
+| `source`, `caller`, `id`, `agent` | written for other readers; required, but not shown by the HUD |
+
+Display rules:
+
+- **Project**: a run is shown when its `cwd` equals, contains or is inside the session's `workspace.current_dir`, `workspace.project_dir` or `cwd`.
+- **Silence**: a running job reads `quiet` from 90 s after `last_at` and `no activity` from 300 s. Neither implies failure.
+- **Interrupted**: when `closed_at` is `null` but `pid` no longer exists, unfinished jobs read `interrupted`. The run is hidden 10 minutes after its latest `last_at`.
+- **Linger**: results stay for 30 s after `closed_at`.
+- **Order**: running jobs by latest activity, then queued, then finished by latest end. At most three rows, then `… +N more`.
+- **Versioning**: unknown fields are ignored. A file with another `version`, or with any missing, mistyped or out-of-range field, is skipped silently.
 
 ## Plugin Packaging
 

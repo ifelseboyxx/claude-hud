@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **render**: show coding agents dispatched from the current project as up to three rows below every preset (agent, task, elapsed time, current action, last activity or outcome), read from Agent Progress v1 files. Nothing changes when there are none.
+
+### Changed
+
+- **cli**: `wire` now sets `statusLine.refreshInterval` to 5 seconds when it is unset, so rows keep updating while the session is idle, and keeps a value you set. Run `/terminal-hud:hud setup` again to add it to an existing install.
+
+### Fixed
+
+- **cli**: running `wire` again keeps the other settings of the HUD's own `statusLine`, such as `padding`, instead of dropping them.
+
 ## [v0.1.5] - 2026-12-23
 
 ### Highlights

@@ -13,6 +13,14 @@ export interface WireTarget {
 export type WireOutcome = 'wired' | 'updated' | 'unchanged';
 export type UnwireOutcome = 'restored' | 'removed' | 'not-owned' | 'not-wired';
 
+/** Without a timer the host re-runs the HUD only on session events, so time-based rows freeze while idle. */
+const REFRESH_INTERVAL_SEC = 5;
+
+/** The host takes whole seconds from 1 up. */
+function isRefreshInterval(value: unknown): boolean {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1;
+}
+
 function shellQuote(value: string): string {
   return `'${value.replace(/'/g, `'\\''`)}'`;
 }
@@ -59,14 +67,16 @@ export function wireStatusLine(target: WireTarget): WireOutcome {
   const settings = readSettings(target.settingsPath);
   const current = settings.statusLine;
   const command = buildStatusLineCommand(target.nodePath, target.entryPath);
-  const owned = ownedEntryPath(current) !== null;
-  if (owned && isRecord(current) && current.command === command) return 'unchanged';
-  if (current !== undefined && !owned) {
+  const owned = isRecord(current) && ownedEntryPath(current) !== null ? current : null;
+  const hasUsableRefresh = isRefreshInterval(owned?.refreshInterval);
+  if (owned?.command === command && hasUsableRefresh) return 'unchanged';
+  if (current !== undefined && owned === null) {
     writeFileAtomic(target.backupPath, `${JSON.stringify({ statusLine: current }, null, 2)}\n`);
   }
-  settings.statusLine = { type: 'command', command };
+  const refreshInterval = hasUsableRefresh ? owned?.refreshInterval : REFRESH_INTERVAL_SEC;
+  settings.statusLine = { ...owned, type: 'command', command, refreshInterval };
   writeSettings(target.settingsPath, settings);
-  return owned ? 'updated' : 'wired';
+  return owned !== null ? 'updated' : 'wired';
 }
 
 /** Restores the backed-up statusLine (or removes ours); never touches a statusLine it does not own. */

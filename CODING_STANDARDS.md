@@ -12,7 +12,7 @@ Review-stage judgement standards for `claude-hud` (enforced during `/code-review
 ## Test Granularity & Lifecycle Hygiene
 
 - **One behavior per `it`**: Keep unit tests (`__tests__/`) to one behavior and one failure path per `it` (target `<= 500ms`). Keep integration tests (`tests/`) to one end-to-end invariant per `it` (target `~2s`).
-- **Hermetic homes**: Tests that touch config, caches or settings point `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` and `CLAUDE_CONFIG_DIR` at a temp dir and remove it in `afterEach`.
+- **Hermetic homes**: Tests that touch config, caches or settings point `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` and `CLAUDE_CONFIG_DIR` at a temp dir and remove it in `afterEach`. Tests that run the collectors also set `AGENT_PROGRESS_DIR`.
 - **Released persistence formats (`v0.1.0+`)**: Evolve owned formats (`config.json`, `statusline-backup.json`, `frames/*.json`, transcript and git caches) with backward compatibility or an explicit fallback; record the introducing version and removal condition on every compatibility branch.
 
 ## Cross-Platform Test Portability
