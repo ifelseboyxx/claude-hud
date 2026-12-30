@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { defaultConfig, type PresetId } from '../src/domain/config.ts';
+import type { ProgressJob, ProgressRun } from '../src/domain/types.ts';
 import { isMainEntry } from '../src/platform/main-entry.ts';
 import { formatHud } from '../src/render/format-hud.ts';
 import { previewFixture } from '../src/render/preview-fixture.ts';
@@ -16,22 +17,26 @@ const LINE_HEIGHT_PX = 22;
 const PAD_TOP_PX = 56;
 const PAD_BOTTOM_PX = 24;
 const SVG_WIDTH_PX = 1080;
-const DEFAULT_FILL = '#e2e8f0';
-const PROMPT_FILL = '#38bdf8';
+// The terminal theme the HUD is designed against (Tomorrow Night), so the assets look like a real session.
+const BACKGROUND_FILL = '#272a31';
+const BORDER_STROKE = '#3a3e46';
+const TITLE_FILL = '#969896';
+const DEFAULT_FILL = '#c5c8c6';
+const PROMPT_FILL = '#7aa6da';
 const SGR_RE = new RegExp(`${String.fromCharCode(0x1b)}\\[([0-9;]*)m`, 'g');
 const SGR_FILLS: Readonly<Record<string, string>> = {
-  '32': '#4ade80',
-  '33': '#facc15',
-  '35': '#c084fc',
-  '36': '#22d3ee',
-  '90': '#64748b',
-  '91': '#f87171',
-  '92': '#86efac',
-  '93': '#fde047',
-  '94': '#60a5fa',
-  '95': '#e879f9',
-  '96': '#67e8f9',
-  '97': '#f8fafc',
+  '32': '#b5bd68',
+  '33': '#e6c547',
+  '35': '#b294bb',
+  '36': '#8abeb7',
+  '90': '#6b6e74',
+  '91': '#d54e53',
+  '92': '#b9ca4a',
+  '93': '#e7c547',
+  '94': '#7aa6da',
+  '95': '#c397d8',
+  '96': '#70c0b1',
+  '97': '#eaeaea',
 };
 
 function escapeXml(text: string): string {
@@ -71,6 +76,34 @@ function ansiLineToTspans(line: string): string {
   return out;
 }
 
+/** Fictional dispatched agents, so the second asset needs no screenshot of a real session. */
+function dispatchedRun(): ProgressRun {
+  const job = (name: string, title: string, target: string, steps: number, ageSec: number): ProgressJob => ({
+    name,
+    title,
+    state: 'running',
+    startedAtMs: PREVIEW_NOW_MS - ageSec * 1000,
+    lastAtMs: PREVIEW_NOW_MS - 1000,
+    endedAtMs: null,
+    action: { kind: 'run', target },
+    steps,
+    reason: '',
+  });
+  return {
+    pid: 1,
+    cwd: '/Users/me/work/claude-hud',
+    closedAtMs: null,
+    isDispatcherAlive: true,
+    jobs: [
+      job('Gemini', 'Rewrite the install guide', 'pnpm format:check', 16, 133),
+      job('Codex', 'Review the parser', 'pnpm test', 27, 135),
+      job('Codex', 'Audit settings writes', 'pnpm typecheck', 22, 111),
+      job('Grok', 'Check Windows paths', 'pnpm lint', 9, 74),
+      job('Kimi', 'Translate release notes', 'pnpm validate', 5, 42),
+    ],
+  };
+}
+
 export function buildPreviewSvg(): string {
   const fixture = previewFixture(PREVIEW_NOW_MS);
   const displayLines: string[] = [];
@@ -80,7 +113,21 @@ export function buildPreviewSvg(): string {
     const input = { ...fixture, config: defaultConfig(preset), termWidth: PREVIEW_WIDTH_COLS, nowMs: PREVIEW_NOW_MS };
     displayLines.push(...formatHud(input, { color: true }));
   }
+  return renderTerminalSvg(displayLines);
+}
 
+export function buildDispatchedAgentsSvg(): string {
+  const input = {
+    ...previewFixture(PREVIEW_NOW_MS),
+    agentProgress: [dispatchedRun()],
+    config: defaultConfig('full'),
+    termWidth: PREVIEW_WIDTH_COLS,
+    nowMs: PREVIEW_NOW_MS,
+  };
+  return renderTerminalSvg(formatHud(input, { color: true }));
+}
+
+function renderTerminalSvg(displayLines: readonly string[]): string {
   const width = SVG_WIDTH_PX;
   const height = PAD_TOP_PX + displayLines.length * LINE_HEIGHT_PX + PAD_BOTTOM_PX;
   const textNodes = displayLines
@@ -95,12 +142,12 @@ export function buildPreviewSvg(): string {
 
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="claude-hud terminal preview">`,
-    `  <rect width="${width}" height="${height}" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>`,
+    `  <rect width="${width}" height="${height}" rx="12" fill="${BACKGROUND_FILL}" stroke="${BORDER_STROKE}" stroke-width="1.5"/>`,
     '  <circle cx="24" cy="22" r="5.5" fill="#f87171"/>',
     '  <circle cx="42" cy="22" r="5.5" fill="#facc15"/>',
     '  <circle cx="60" cy="22" r="5.5" fill="#4ade80"/>',
-    `  <text x="${width / 2}" y="26" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">claude-hud — Claude Code status line HUD</text>`,
-    `  <line x1="0" y1="40" x2="${width}" y2="40" stroke="#1e293b" stroke-width="1"/>`,
+    `  <text x="${width / 2}" y="26" text-anchor="middle" fill="${TITLE_FILL}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">claude-hud — Claude Code status line HUD</text>`,
+    `  <line x1="0" y1="40" x2="${width}" y2="40" stroke="${BORDER_STROKE}" stroke-width="1"/>`,
     textNodes,
     '</svg>',
     '',
@@ -108,8 +155,12 @@ export function buildPreviewSvg(): string {
 }
 
 if (isMainEntry(import.meta.url)) {
-  const outPath = path.join(REPO_ROOT, 'assets', 'preview.svg');
-  mkdirSync(path.dirname(outPath), { recursive: true });
-  writeFileSync(outPath, buildPreviewSvg(), 'utf8');
-  process.stdout.write(`[OK] wrote ${outPath}\n`);
+  const assetsDir = path.join(REPO_ROOT, 'assets');
+  mkdirSync(assetsDir, { recursive: true });
+  const assets = { 'preview.svg': buildPreviewSvg(), 'dispatched-agents.svg': buildDispatchedAgentsSvg() };
+  for (const [name, svg] of Object.entries(assets)) {
+    const outPath = path.join(assetsDir, name);
+    writeFileSync(outPath, svg, 'utf8');
+    process.stdout.write(`[OK] wrote ${outPath}\n`);
+  }
 }
