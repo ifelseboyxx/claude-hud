@@ -216,7 +216,7 @@ function executePrepare(args: readonly string[], opts: ReleaseCliOptions): numbe
     ...(isPrerelease
       ? []
       : [
-          "Audit README.md / README.zh-CN.md install and upgrade examples and refresh assets/preview.svg via 'pnpm preview:svg' if HUD visuals changed.",
+          "Audit README.md / README.zh-CN.md install and upgrade examples and refresh assets/dispatched-agents.svg via 'pnpm preview:svg' if HUD visuals changed.",
         ]),
     `Commit changes: git add -A && git commit -m "release(root): ${nextTag}"`,
     'Push branch and open PR to main, wait for all CI checks to pass, then merge.',

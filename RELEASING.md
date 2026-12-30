@@ -29,7 +29,7 @@ This runbook documents the standardized release process, GitHub Repository Rules
    ```
 4. **Human polish pause**:
    - Review `CHANGELOG.md`, add or refine `### Highlights`, and replace any `<!-- TODO: summarize user-visible changes -->` placeholder.
-   - Audit install and upgrade examples in `README.md` / `README.zh-CN.md` and refresh `assets/preview.svg` via `pnpm preview:svg` if HUD visuals changed.
+   - Audit install and upgrade examples in `README.md` / `README.zh-CN.md` and refresh `assets/dispatched-agents.svg` via `pnpm preview:svg` if HUD visuals changed.
    - Run `pnpm release notes vX.Y.Z` to verify strict extraction passes.
 5. Commit, push the release branch, and open a PR into `main`:
    ```bash
