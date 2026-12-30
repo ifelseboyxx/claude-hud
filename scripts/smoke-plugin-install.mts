@@ -44,6 +44,7 @@ export function smokePluginInstall(): void {
     CLAUDE_CONFIG_DIR: path.join(home, 'claude'),
     XDG_CACHE_HOME: path.join(home, 'cache'),
     XDG_CONFIG_HOME: path.join(home, 'config'),
+    AGENT_PROGRESS_DIR: path.join(home, 'agent-progress'),
     NO_COLOR: '1',
   };
   try {

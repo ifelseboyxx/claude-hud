@@ -119,12 +119,52 @@ export interface GitStatusInfo {
   readonly diffDeleted: number;
 }
 
+/** What a dispatched agent is doing right now, as reported by its dispatcher. */
+export interface ProgressAction {
+  readonly kind: 'read' | 'search' | 'edit' | 'run' | 'tool' | 'think' | 'reply';
+  readonly target: string;
+}
+
+export interface ProgressJobBase {
+  readonly name: string;
+  readonly title: string;
+  readonly startedAtMs: number;
+  /** Last sign of life from the agent. */
+  readonly lastAtMs: number;
+  readonly action: ProgressAction | null;
+  readonly steps: number;
+  readonly reason: string;
+}
+
+export type ProgressJob = ProgressJobBase &
+  (
+    | { readonly state: 'queued' | 'running'; readonly endedAtMs: null }
+    | {
+        readonly state: 'success' | 'failed' | 'timeout' | 'timeout_partial' | 'cancelled';
+        readonly endedAtMs: number;
+      }
+  );
+
+/** One Agent Progress v1 file: the jobs of a single dispatch. */
+export interface ProgressFile {
+  readonly pid: number;
+  readonly cwd: string;
+  readonly closedAtMs: number | null;
+  readonly jobs: readonly ProgressJob[];
+}
+
+export interface ProgressRun extends ProgressFile {
+  readonly isDispatcherAlive: boolean;
+}
+
 /** Everything one render pass reads; built by the collectors, consumed by the pure render layer. */
 export interface HudRenderInput {
   readonly data: StdinData;
   readonly config: HudConfig;
   readonly activity: TranscriptActivity | null;
   readonly git: GitStatusInfo | null;
+  /** Optional so `formatHud` callers written before it keep compiling. */
+  readonly agentProgress?: readonly ProgressRun[];
   readonly termWidth: number;
   readonly nowMs: number;
 }

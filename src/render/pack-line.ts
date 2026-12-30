@@ -10,7 +10,7 @@ export function plainItem(full: string): Packable {
   return { full, fit: (maxCols) => truncateToWidth(full, maxCols) };
 }
 
-function formatOverflow(hidden: number): string {
+export function formatOverflow(hidden: number): string {
   return `${GRAY}+${hidden} more${RESET}`;
 }
 

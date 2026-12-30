@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v0.2.0] - 2026-12-30
+
+### Highlights
+
+- Coding agents dispatched from the current project (for example Codex or Gemini runs) now appear live below the status line: agent, task, elapsed time, current action and last activity or outcome, for any tool that writes [Agent Progress v1](https://github.com/ifelseboyxx/claude-hud/blob/main/docs/host-contracts.md#agent-progress-files-v1) files.
+- After upgrading, run `/terminal-hud:hud setup` again so `statusLine` points at the new version and refreshes every 5 seconds while idle.
+
+### Added
+
+- **render**: show coding agents dispatched from the current project as up to three rows below every preset (agent, task, elapsed time, current action, last activity or outcome), read from Agent Progress v1 files. Nothing changes when there are none. ([caa65a7](https://github.com/ifelseboyxx/claude-hud/commit/caa65a7d104537fa85de5563053102b71668feae))
+
+### Changed
+
+- **cli**: `wire` now sets `statusLine.refreshInterval` to 5 seconds when it is unset, so rows keep updating while the session is idle, and keeps a value you set. Run `/terminal-hud:hud setup` again to add it to an existing install.
+
+### Fixed
+
+- **cli**: running `wire` again keeps the other settings of the HUD's own `statusLine`, such as `padding`, instead of dropping them.
+
 ## [v0.1.5] - 2026-12-23
 
 ### Highlights
@@ -66,7 +85,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Ships as a Claude Code plugin with a `/claude-hud:hud` skill for setup, preview, configuration and clean uninstall, plus a read-only `hud_status` MCP tool hardened against async `stdout` `EPIPE`, backpressured signal shutdown, and oversized frames.
 - Standalone tracked `dist/` bundles with zero runtime dependencies, neutralized repo-local Git hooks/filters, four presets (`full`, `compact`, `minimal`, `zen`), and `unwire --purge` for zero-residue removal.
 
-[Unreleased]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/ifelseboyxx/claude-hud/compare/v0.2.0...HEAD
+[v0.2.0]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.5...v0.2.0
 [v0.1.5]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.4...v0.1.5
 [v0.1.4]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.3...v0.1.4
 [v0.1.3]: https://github.com/ifelseboyxx/claude-hud/compare/v0.1.2...v0.1.3

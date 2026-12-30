@@ -17,6 +17,8 @@ Model and effort, Git, cost, throughput, TTFT, cache hit rate, context, 5h/7d qu
 
 <img src="assets/preview.svg" width="100%" alt="claude-hud status line rendered for the full and compact presets: model, git, cost, throughput, context bar, quotas, tools, skills, MCP servers, agents and todos">
 
+<img src="assets/dispatched-agents.png" width="100%" alt="claude-hud in a live Claude Code session: identity, usage and activity lines, followed by rows for Gemini and Codex agents dispatched from the project">
+
 </div>
 
 ## Why
@@ -42,6 +44,7 @@ Context ███░░░░░░░ 34% (68k/200k) cmp:1 │ 5h: 76% left (3h
 - **Identity (`identity`)**: model with effort glyph (`◔ low` / `◑ medium` / `◕ high` / `✦ xhigh|max`), folder and non-locking Git status (branch, conflict count `=N` when present, upstream `↑N↓N`, deduplicated changed file count `Nf`, and `+N -M` line counts including bounded untracked text files; degrades to `git:(branch) Nf` below 100 columns), duration, agent badge, cost (`~` marks the API-equivalent estimate on subscription plans), and a perf capsule (latest-request decode `token/s`, `TTFT` and `Cache%`; an anomalous cache drop turns `Cache%` red with `!` and adds a `[! Cache -Npp]` badge). Lower-priority segments drop first when the row would overflow.
 - **Usage (`usage`)**: color-coded context bar (`used/size`, or `compact (used/~window)` when Claude Code's `used_percentage` exceeds the full-window ratio by more than 1pp, where `~window` is the auto-compact window estimated from `used / used_percentage` (the roundest value the integer rounding allows); drops with capacity on narrow panes; followed by `cmp:N` after compactions), 5h and 7d remaining quota with reset countdown, and a pace forecast (`~0% <eta>` when the current burn rate runs out before reset; `!` when there is no room for the ETA). Hidden on API-key plans where Claude Code reports no rate limits.
 - **Activity (`tools`, `skills`, `mcps`, `agents`, `todos`, or the one-row `activity` summary)**: running (`◐`), completed (`✓`) and failed (`✗`) items, packed to the terminal width with `+N more`. Background agents are marked `&`.
+- **Dispatched agents**: when a dispatcher started from this project runs other coding agents and publishes [Agent Progress](docs/host-contracts.md#agent-progress-files-v1) files, up to three of them appear below the other lines under every preset, for example `◐ Gemini Rewrite intro 03:42 · run pnpm test · 17 steps · 4s ago`. `◌ … quiet` means no activity for 90 seconds and `! … no activity` for 5 minutes. There is nothing to configure, and the rows go away 30 seconds after the run ends.
 
 ### Presets
 
@@ -67,7 +70,7 @@ Then, inside Claude Code, run the skill to activate the status line:
 /terminal-hud:hud setup
 ```
 
-Plugins cannot set `statusLine` themselves, so setup runs `claude-hud wire`. It points `statusLine` in `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR/settings.json`) at the plugin's `dist/hud.mjs`. A foreign `statusLine` is backed up first; a corrupt `settings.json` is refused and left untouched. The new status line shows on the next render.
+Plugins cannot set `statusLine` themselves, so setup runs `claude-hud wire`. It points `statusLine` in `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR/settings.json`) at the plugin's `dist/hud.mjs`. It also sets `refreshInterval` to 5 seconds unless you already chose a value, so the rows keep updating while the session is idle. A foreign `statusLine` is backed up first; a corrupt `settings.json` is refused and left untouched. The new status line shows on the next render.
 
 ### Upgrade
 

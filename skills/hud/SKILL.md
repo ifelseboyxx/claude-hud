@@ -40,7 +40,7 @@ Claude Code plugins cannot set `statusLine` themselves, so setup writes it to `s
    ```bash
    node "<PLUGIN_ROOT>/dist/cli.mjs" wire
    ```
-   A foreign `statusLine` is backed up first and restored by `unwire`. An existing claude-hud `statusLine` from another install is replaced instead of backed up. A corrupt `settings.json` is refused and left untouched.
+   It sets `refreshInterval` to 5 seconds unless the user already set a value. A foreign `statusLine` is backed up first and restored by `unwire`. An existing claude-hud `statusLine` from another install is replaced instead of backed up. A corrupt `settings.json` is refused and left untouched.
 2. The new status line shows on Claude Code's next render; no restart is needed.
 3. **After every plugin upgrade** (`claude plugin update terminal-hud@claude-hud`), run `wire` again from the new `<PLUGIN_ROOT>`: the versioned plugin directory changes and the old path stops existing.
 4. **Sandbox fallback**: if writing outside the workspace is blocked, print the exact command above for the user to run with `! <command>` instead of retrying.
